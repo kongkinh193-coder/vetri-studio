@@ -1,7 +1,9 @@
 const { app, BrowserWindow, shell } = require('electron');
 const path = require('path');
 
-function createWindow() {
+const LIVE_URL = 'https://kongkinh193-coder.github.io/vetri-studio/www/';
+
+async function createWindow() {
   const mainWindow = new BrowserWindow({
     width: 1280,
     height: 840,
@@ -18,9 +20,19 @@ function createWindow() {
     }
   });
 
-  mainWindow.loadFile(path.join(__dirname, '..', 'www', 'index.html'));
+  // Fetch the latest UI on startup without wiping localStorage (your API key)
+  await mainWindow.webContents.session.clearCache();
 
-  // Open external links in default browser
+  let fellBackToLocal = false;
+  mainWindow.webContents.on('did-fail-load', (_event, _code, _desc, _url, isMainFrame) => {
+    if (isMainFrame && !fellBackToLocal) {
+      fellBackToLocal = true;
+      mainWindow.loadFile(path.join(__dirname, '..', 'www', 'index.html'));
+    }
+  });
+
+  mainWindow.loadURL(LIVE_URL);
+
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     shell.openExternal(url);
     return { action: 'deny' };
