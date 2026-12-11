@@ -1,0 +1,10 @@
+{
+  "appId": "com.vetri.studio",
+  "appName": "VETRI Studio",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#14090a"
+  }
+}

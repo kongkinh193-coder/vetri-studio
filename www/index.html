@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>VETRI Studio — AI Detector &amp; Humanizer</title>
+  <style>
+    :root {
+      --bg: #14090a;
+      --surface: #1f0e10;
+      --surface-2: #2d1417;
+      --border: #522328;
+      --text: #fefce8;
+      --muted: #d6b2b2;
+      --red: #ef4444;
+      --red-dark: #dc2626;
+      --red-bg: rgba(239, 68, 68, 0.22);
+      --yellow: #facc15;
+      --yellow-dark: #eab308;
+      --yellow-bg: rgba(250, 204, 21, 0.20);
+      --amber: #f59e0b;
+      --emerald: #4ade80;
+      --emerald-bg: rgba(74, 222, 128, 0.16);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, rgba(220, 38, 38, 0.16), transparent 42%),
+                  radial-gradient(circle at bottom left, rgba(250, 204, 21, 0.08), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(20, 9, 10, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--red-dark);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.12rem;
+      letter-spacing: 0.02em;
+    }
+    .brand-name {
+      background: linear-gradient(90deg, #facc15, #ef4444);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--red-dark), var(--yellow));
+      display: grid;
+      place-items: center;
+      color: #14090a;
+      font-weight: 900;
+      font-size: 1.05rem;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.25);
+    }
+    .pill {
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--yellow);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      font-weight: 600;
+    }
+    .pill.online {
+      background: rgba(250, 204, 21, 0.18);
+      color: var(--yellow);
+      border-color: var(--yellow);
+    }
+
+    nav.tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    nav.tabs button {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 7px 15px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.86rem;
+      transition: all 0.15s ease;
+    }
+    nav.tabs button:hover {
+      color: var(--yellow);
+    }
+    nav.tabs button.active {
+      background: linear-gradient(135deg, var(--red-dark), #991b1b);
+      color: var(--yellow);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.35);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 880px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      header { padding: 10px 14px; }
+      main { padding: 14px; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--yellow);
+      letter-spacing: 0.01em;
+    }
+
+    textarea, input[type="text"], input[type="password"], select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px;
+      font: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    textarea:focus, input:focus, select:focus {
+      border-color: var(--yellow);
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.18);
+    }
+    textarea { min-height: 270px; resize: vertical; }
+
+    input[type="range"] {
+      accent-color: var(--yellow);
+    }
+    input[type="checkbox"] {
+      accent-color: var(--red);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover {
+      background: #3d1a1e;
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--red-dark), var(--amber));
+      border-color: var(--yellow);
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 3px 12px rgba(220, 38, 38, 0.35);
+    }
+    .btn.primary:hover {
+      filter: brightness(1.1);
+      color: #ffffff;
+    }
+    .btn.small { padding: 6px 10px; font-size: 0.78rem; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Gauge & Metrics */
+    .score-hero {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .score-circle {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+      background: conic-gradient(var(--red) 0%, var(--yellow) calc(var(--pct, 0) * 1%), #2d1417 0);
+      position: relative;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.25);
+    }
+    .score-circle::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      background: var(--bg);
+      border-radius: 50%;
+    }
+    .score-circle span { position: relative; z-index: 1; color: var(--yellow); }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .metric-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--red);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .metric-label { font-size: 0.74rem; color: var(--muted); }
+    .metric-val { font-size: 1.05rem; font-weight: 800; margin-top: 2px; color: var(--yellow); }
+
+    /* Highlighted Output */
+    .highlight-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 14px;
+      min-height: 200px;
+      max-height: 360px;
+      overflow-y: auto;
+      font-size: 0.93rem;
+      line-height: 1.75;
+    }
+    .sent {
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+      transition: filter 0.15s;
+    }
+    .sent:hover { filter: brightness(1.22); }
+    .sent.ai { background: var(--red-bg); border-bottom: 2px solid var(--red); }
+    .sent.paraphrased { background: var(--yellow-bg); border-bottom: 2px solid var(--yellow); }
+    .sent.human { background: transparent; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    .inspector {
+      background: var(--surface-2);
+      border: 1px solid var(--yellow-dark);
+      border-radius: 9px;
+      padding: 12px;
+      font-size: 0.85rem;
+    }
+
+    /* Mode Chips */
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .mode-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-chip:hover {
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+    .mode-chip.active {
+      background: linear-gradient(135deg, var(--red-dark), #b91c1c);
+      color: var(--yellow);
+      border-color: var(--yellow);
+    }
+
+    .diff-added {
+      background: var(--yellow-bg);
+      color: #fef08a;
+      border-bottom: 1px solid var(--yellow);
+      padding: 1px 3px;
+      border-radius: 3px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 4, 5, 0.75);
+      display: none;
+      place-items: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--yellow-dark);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+    .small-note { font-size: 0.78rem; color: var(--muted); }
+    .status-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--surface-2);
+      border: 1px solid var(--yellow);
+      color: var(--yellow);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: none;
+      z-index: 60;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    .status-toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">V</div>
+      <span class="brand-name">VETRI Studio</span>
+      <span id="engineBadge" class="pill">Offline Local Engine</span>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="active" data-tab="detector">AI Detector</button>
+      <button data-tab="humanizer">Humanizer</button>
+      <button data-tab="compare">Compare</button>
+    </nav>
+
+    <div class="header-actions">
+      <button class="btn small" id="openSettingsBtn">API Settings</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: AI DETECTOR -->
+    <section id="tab-detector" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Document Input</span>
+            <div class="toolbar-group">
+              <button class="btn small" id="loadSampleBtn">Load AI Sample</button>
+              <label class="btn small" style="cursor:pointer;">
+                Import .txt/.md
+                <input type="file" id="fileUpload" accept=".txt,.md" hidden />
+              </label>
+              <button class="btn small" id="clearInputBtn">Clear</button>
+            </div>
+          </div>
+
+          <textarea id="detectorInput" placeholder="Paste your essay, article, or paragraph here to run sentence-level AI forensic detection..."></textarea>
+
+          <div class="toolbar">
+            <div class="stats-row">
+              <span id="detWords">0 words</span>
+              <span id="detSentences">0 sentences</span>
+            </div>
+            <button class="btn primary" id="scanBtn">Scan for AI Patterns</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">VETRI Forensic AI Report</span>
+            <button class="btn small" id="sendToHumanizerBtn">Send to Humanizer →</button>
+          </div>
+
+          <div class="score-hero">
+            <div class="score-circle" id="scoreCircle" style="--pct:0">
+              <span id="scoreText">0%</span>
+            </div>
+            <div>
+              <div id="verdictLabel" style="font-weight:800;font-size:1.05rem;color:var(--yellow);">Ready to Scan</div>
+              <div id="verdictSub" class="small-note">Combines stylometry (burstiness, lexical variety, AI phrasing) with optional Gemini neural forensics.</div>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">Burstiness (Sent. Variance)</div>
+              <div class="metric-val" id="mBurstiness">—</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Lexical Diversity</div>
+              <div class="metric-val" id="mLexical">—</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">AI Marker Density</div>
+              <div class="metric-val" id="mMarkers">—</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Avg. Sentence Length</div>
+              <div class="metric-val" id="mAvgLen">—</div>
+            </div>
+          </div>
+
+          <div class="legend">
+            <span><i class="dot" style="background:var(--red)"></i>High AI Signal</span>
+            <span><i class="dot" style="background:var(--yellow)"></i>Moderate / Paraphrased</span>
+            <span><i class="dot" style="background:var(--muted)"></i>Likely Human</span>
+          </div>
+
+          <div class="highlight-box" id="highlightedOutput">
+            <span class="small-note">Your color-coded sentence analysis will appear here. Click any sentence to inspect its signal breakdown.</span>
+          </div>
+
+          <div class="inspector" id="sentenceInspector" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HUMANIZER -->
+    <section id="tab-humanizer" class="tab-panel">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="toolbar">
+          <div>
+            <div class="card-title" style="margin-bottom:6px;">Writing Mode</div>
+            <div class="mode-bar" id="modeBar">
+              <button class="mode-chip active" data-mode="Natural">Natural</button>
+              <button class="mode-chip" data-mode="Academic">Academic</button>
+              <button class="mode-chip" data-mode="Fluency">Fluency</button>
+              <button class="mode-chip" data-mode="Formal">Formal</button>
+              <button class="mode-chip" data-mode="Creative">Creative</button>
+              <button class="mode-chip" data-mode="Concise">Concise</button>
+            </div>
+          </div>
+          <div style="min-width:220px;">
+            <div class="card-title" style="margin-bottom:6px;">Restructure Intensity: <span id="intensityLabel">Balanced</span></div>
+            <input type="range" id="intensitySlider" min="1" max="3" value="2" style="width:100%;" />
+          </div>
+        </div>
+        <div>
+          <label class="small-note" for="freezeWords">Freeze Words (comma-separated terms that must stay unchanged):</label>
+          <input type="text" id="freezeWords" placeholder="e.g., IFRS, Bloomberg, EBITDA, Birmingham" style="margin-top:4px;" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Original Draft</span>
+            <span class="small-note" id="humInWords">0 words</span>
+          </div>
+          <textarea id="humanizerInput" placeholder="Paste text you want to rewrite for more natural human cadence..."></textarea>
+          <div class="toolbar">
+            <label class="small-note"><input type="checkbox" id="showDiffToggle" checked /> Highlight changes</label>
+            <button class="btn primary" id="humanizeBtn">Humanize Text</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Humanized Output</span>
+            <div class="toolbar-group">
+              <button class="btn small" id="copyHumanizedBtn">Copy</button>
+              <button class="btn small" id="rescanBtn">Re-Scan &amp; Compare</button>
+            </div>
+          </div>
+          <div class="highlight-box" id="humanizedOutput" style="min-height:270px;max-height:420px;">
+            <span class="small-note">Rewritten output will appear here.</span>
+          </div>
+          <div class="stats-row">
+            <span id="humOutWords">0 words</span>
+            <span id="humEngineNote"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: COMPARE -->
+    <section id="tab-compare" class="tab-panel">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">
+          <span class="card-title">Before vs. After Impact</span>
+          <span class="small-note" id="compareStatus">Run a scan, humanize, and click "Re-Scan &amp; Compare" to populate.</span>
+        </div>
+        <div class="metrics-grid" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
+          <div class="metric-box">
+            <div class="metric-label">Original AI Score</div>
+            <div class="metric-val" id="cmpBeforeScore">—</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Humanized AI Score</div>
+            <div class="metric-val" id="cmpAfterScore">—</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Score Change</div>
+            <div class="metric-val" id="cmpDelta">—</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Burstiness Shift</div>
+            <div class="metric-val" id="cmpBurstDelta">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Before (Original)</div>
+          <div class="highlight-box" id="cmpBeforeBox">—</div>
+        </div>
+        <div class="card">
+          <div class="card-title">After (Humanized)</div>
+          <div class="highlight-box" id="cmpAfterBox">—</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="card-header">
+        <span class="card-title">VETRI Neural Engine Settings</span>
+        <button class="btn small" id="closeSettingsBtn">✕</button>
+      </div>
+      <p class="small-note">
+        VETRI Studio works <strong>offline</strong> using built-in stylometry and rule-based humanization.
+        To unlock deeper neural AI forensics and contextual rewriting, add a Google AI Studio API key below.
+        Your key is stored locally on this device only.
+      </p>
+      <div>
+        <label class="small-note" for="apiKeyInput">Gemini API Key</label>
+        <input type="password" id="apiKeyInput" placeholder="AIza..." style="margin-top:4px;" />
+      </div>
+      <div>
+        <label class="small-note" for="modelSelect">Model</label>
+        <select id="modelSelect" style="margin-top:4px;">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Fast &amp; Recommended)</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro (Highest Accuracy)</option>
+        </select>
+      </div>
+      <div class="toolbar">
+        <button class="btn small" id="clearKeyBtn">Clear Key</button>
+        <button class="btn primary" id="saveSettingsBtn">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="status-toast" id="toast"></div>
+
+  <script>
+    // --- STATE ---
+    const state = {
+      mode: 'Natural',
+      intensity: 2,
+      lastBefore: null,
+      lastAfter: null,
+      lastHumanizedPlain: '',
+      apiKey: localStorage.getItem('vetri_gemini_key') || '',
+      model: localStorage.getItem('vetri_gemini_model') || 'gemini-2.5-flash'
+    };
+
+    const AI_MARKERS = [
+      'delve into', 'tapestry', 'in today\'s rapidly evolving', 'rapidly evolving',
+      'testament to', 'pivotal role', 'underscore the importance', 'foster innovation',
+      'comprehensive framework', 'multifaceted', 'realm of', 'moreover', 'furthermore',
+      'it is worth noting', 'it is important to note', 'in conclusion', 'seamlessly',
+      'transformative potential', 'landscape of', 'navigate the complexities',
+      'holistic approach', 'leveraging', 'paramount', 'notably', 'consequently'
+    ];
+
+    const LOCAL_REPLACEMENTS = [
+      [/\bdelve into\b/gi, 'look closely at'],
+      [/\bin today's rapidly evolving\b/gi, 'in a fast-changing'],
+      [/\brapidly evolving\b/gi, 'fast-changing'],
+      [/\bpivotal role\b/gi, 'major part'],
+      [/\btestament to\b/gi, 'clear sign of'],
+      [/\bmoreover,\s*/gi, 'On top of that, '],
+      [/\bfurthermore,\s*/gi, 'Also, '],
+      [/\bconsequently,\s*/gi, 'As a result, '],
+      [/\bin conclusion,\s*/gi, 'Overall, '],
+      [/\bit is worth noting that\b/gi, 'Notably,'],
+      [/\bit is important to note that\b/gi, 'Keep in mind that'],
+      [/\bseamlessly\b/gi, 'smoothly'],
+      [/\bmultifaceted\b/gi, 'complex'],
+      [/\bparamount\b/gi, 'essential'],
+      [/\bleveraging\b/gi, 'using'],
+      [/\bfoster innovation\b/gi, 'encourage new ideas'],
+      [/\bholistic approach\b/gi, 'well-rounded approach'],
+      [/\bnavigate the complexities of\b/gi, 'handle the challenges in'],
+      [/\btransformative potential\b/gi, 'ability to reshape'],
+      [/\bcomprehensive\b/gi, 'thorough'],
+      [/\butilize\b/gi, 'use'],
+      [/\bfacilitate\b/gi, 'help'],
+      [/\bnumerous\b/gi, 'many']
+    ];
+
+    const SAMPLE_AI_TEXT = `Artificial intelligence is rapidly reshaping modern financial analysis by enabling institutions to process vast datasets with remarkable speed and precision. Moreover, through machine learning algorithms, analysts can delve into emerging market trends, automate routine risk assessments, and refine portfolio allocation strategies. Furthermore, the integration of these technologies plays a pivotal role in navigating the complexities of global capital markets. However, it is important to note that this transformative potential also introduces multifaceted challenges regarding algorithmic transparency and regulatory compliance. In conclusion, organizations that seamlessly adopt a holistic approach will achieve sustainable long-term value.`;
+
+    // --- UI HELPERS ---
+    const $ = id => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function updateEngineBadge() {
+      const badge = $('engineBadge');
+      if (state.apiKey) {
+        badge.textContent = 'Hybrid Neural + Local';
+        badge.classList.add('online');
+      } else {
+        badge.textContent = 'Offline Local Engine';
+        badge.classList.remove('online');
+      }
+    }
+
+    function splitSentences(text) {
+      return text.trim().split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+    }
+
+    function countWords(text) {
+      const m = text.trim().match(/\b[\w'-]+\b/g);
+      return m ? m.length : 0;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    // --- LOCAL STYLOMETRY ENGINE ---
+    function runLocalStylometry(text) {
+      const sentences = splitSentences(text);
+      const words = (text.toLowerCase().match(/\b[a-z']+\b/g) || []);
+      const totalWords = Math.max(1, words.length);
+
+      const lengths = sentences.map(s => countWords(s));
+      const avgLen = lengths.length ? lengths.reduce((a, b) => a + b, 0) / lengths.length : 0;
+      const variance = lengths.length > 1
+        ? lengths.reduce((acc, l) => acc + Math.pow(l - avgLen, 2), 0) / lengths.length
+        : 0;
+      const burstiness = Math.sqrt(variance);
+
+      const uniqueWords = new Set(words).size;
+      const lexicalDiv = uniqueWords / totalWords;
+
+      let markerHits = 0;
+      const lowerText = text.toLowerCase();
+      AI_MARKERS.forEach(m => {
+        const regex = new RegExp('\\b' + m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'g');
+        const matches = lowerText.match(regex);
+        if (matches) markerHits += matches.length;
+      });
+      const markerRate = (markerHits / totalWords) * 100;
+
+      const sentenceReports = sentences.map(sent => {
+        const sLower = sent.toLowerCase();
+        const sWords = countWords(sent);
+        const foundMarkers = AI_MARKERS.filter(m => sLower.includes(m));
+        let score = 22;
+        const reasons = [];
+
+        if (foundMarkers.length > 0) {
+          score += Math.min(52, foundMarkers.length * 26);
+          reasons.push(`Contains formulaic AI phrasing (${foundMarkers.slice(0, 2).join(', ')})`);
+        }
+        if (sWords >= 16 && sWords <= 28) {
+          score += 14;
+          reasons.push('Uniform mid-long academic cadence typical of LLMs');
+        }
+        if (/^(moreover|furthermore|however|additionally|consequently|in conclusion|overall),/i.test(sent)) {
+          score += 18;
+          reasons.push('Opens with a formulaic transitional adverb');
+        }
+        if (burstiness < 4.5 && sentences.length >= 3) {
+          score += 10;
+          reasons.push('Part of a low-burstiness, evenly paced sequence');
+        }
+        if (reasons.length === 0) {
+          reasons.push('Natural phrasing and varied structure');
+        }
+
+        score = Math.max(5, Math.min(98, Math.round(score)));
+        const label = score >= 68 ? 'ai' : (score >= 42 ? 'paraphrased' : 'human');
+        return { text: sent, score, label, reason: reasons.join('; ') };
+      });
+
+      const avgSentScore = sentenceReports.length
+        ? sentenceReports.reduce((a, s) => a + s.score, 0) / sentenceReports.length
+        : 0;
+      const burstPenalty = sentences.length >= 3 ? Math.max(0, (7 - burstiness) * 3.5) : 0;
+      const overall = Math.max(0, Math.min(99, Math.round(avgSentScore * 0.85 + burstPenalty)));
+
+      return {
+        overall,
+        burstiness: Number(burstiness.toFixed(1)),
+        lexicalDiv: Number((lexicalDiv * 100).toFixed(1)),
+        markerHits,
+        markerRate: Number(markerRate.toFixed(2)),
+        avgLen: Number(avgLen.toFixed(1)),
+        sentences: sentenceReports,
+        engine: 'Local Stylometry'
+      };
+    }
+
+    // --- GEMINI API INTEGRATION ---
+    async function callGemini(prompt, jsonMode = false) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.model)}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+      const body = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: jsonMode
+          ? { temperature: 0.2, responseMimeType: 'application/json' }
+          : { temperature: 0.75 }
+      };
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        const err = await res.text();
+        throw new Error(`API ${res.status}: ${err.slice(0, 140)}`);
+      }
+      const data = await res.json();
+      return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    }
+
+    async function runHybridDetection(text) {
+      const local = runLocalStylometry(text);
+      if (!state.apiKey) return local;
+
+      try {
+        const prompt = `You are a forensic AI writing detector. Analyze each sentence of the following text and estimate whether it is likely "ai" (pure LLM), "paraphrased" (AI-assisted/paraphrased), or "human".
+Return ONLY valid JSON with this exact schema:
+{
+  "overall_ai_percent": number (0-100),
+  "sentences": [
+    { "text": "exact sentence", "label": "ai" | "paraphrased" | "human", "score": number (0-100), "reason": "short 1-sentence forensic rationale" }
+  ]
+}
+
+TEXT:
+${text}`;
+        const raw = await callGemini(prompt, true);
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.overall_ai_percent === 'number' && Array.isArray(parsed.sentences) && parsed.sentences.length) {
+          const blended = Math.round(parsed.overall_ai_percent * 0.75 + local.overall * 0.25);
+          return {
+            ...local,
+            overall: Math.max(0, Math.min(99, blended)),
+            sentences: parsed.sentences.map(s => ({
+              text: s.text,
+              label: ['ai', 'paraphrased', 'human'].includes(s.label) ? s.label : 'human',
+              score: Math.max(0, Math.min(100, Math.round(s.score || 50))),
+              reason: s.reason || 'Neural linguistic assessment'
+            })),
+            engine: `Hybrid (${state.model} + Stylometry)`
+          };
+        }
+      } catch (err) {
+        console.warn('Gemini fallback to local:', err);
+        showToast('Neural API unavailable — used Local Stylometry');
+      }
+      return local;
+    }
+
+    function renderDetectionReport(report, targetHighlightEl, inspectorEl) {
+      $('scoreCircle').style.setProperty('--pct', report.overall);
+      $('scoreText').textContent = `${report.overall}%`;
+      $('mBurstiness').textContent = report.burstiness;
+      $('mLexical').textContent = `${report.lexicalDiv}%`;
+      $('mMarkers').textContent = `${report.markerHits} hits`;
+      $('mAvgLen').textContent = `${report.avgLen} w`;
+
+      if (report.overall >= 70) {
+        $('verdictLabel').textContent = 'Likely AI-Generated';
+        $('verdictLabel').style.color = 'var(--red)';
+      } else if (report.overall >= 40) {
+        $('verdictLabel').textContent = 'Mixed / AI-Assisted';
+        $('verdictLabel').style.color = 'var(--yellow)';
+      } else {
+        $('verdictLabel').textContent = 'Likely Human-Written';
+        $('verdictLabel').style.color = 'var(--emerald)';
+      }
+      $('verdictSub').textContent = `Scored via ${report.engine}. AI scores are probabilistic indicators, not proof.`;
+
+      targetHighlightEl.innerHTML = '';
+      report.sentences.forEach((s, idx) => {
+        const span = document.createElement('span');
+        span.className = `sent ${s.label}`;
+        span.textContent = s.text + ' ';
+        span.title = `${s.score}% AI signal — click to inspect`;
+        span.addEventListener('click', () => {
+          if (!inspectorEl) return;
+          inspectorEl.style.display = 'block';
+          const tag = s.label === 'ai' ? 'High AI Signal' : s.label === 'paraphrased' ? 'Moderate / Paraphrased' : 'Likely Human';
+          inspectorEl.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:var(--yellow);">
+              <strong>Sentence #${idx + 1} — ${tag} (${s.score}%)</strong>
+            </div>
+            <div style="color:var(--text);margin-bottom:4px;">${escapeHtml(s.reason)}</div>
+          `;
+        });
+        targetHighlightEl.appendChild(span);
+      });
+    }
+
+    // --- HUMANIZER ENGINE ---
+    function runLocalHumanizer(text, freezeList, intensity) {
+      let working = text;
+      const frozenMap = [];
+      freezeList.forEach((word, i) => {
+        if (!word) return;
+        const token = `__FRZ_${i}__`;
+        const re = new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+        working = working.replace(re, match => {
+          frozenMap.push({ token, original: match });
+          return token;
+        });
+      });
+
+      LOCAL_REPLACEMENTS.forEach(([pattern, rep]) => {
+        working = working.replace(pattern, rep);
+      });
+
+      if (intensity >= 2) {
+        const sents = splitSentences(working);
+        working = sents.map((s, idx) => {
+          if (intensity === 3 && idx % 3 === 1 && s.includes(', and ')) {
+            return s.replace(', and ', '. Also, ');
+          }
+          return s;
+        }).join(' ');
+      }
+
+      frozenMap.forEach(({ token, original }) => {
+        working = working.replace(token, original);
+      });
+      return working;
+    }
+
+    async function runHumanizer(text, mode, intensity, freezeList) {
+      if (!state.apiKey) {
+        return {
+          text: runLocalHumanizer(text, freezeList, intensity),
+          engine: 'Offline Local Rewriter (add Gemini API key in Settings for full LLM rewriting)'
+        };
+      }
+
+      const levelDesc = intensity === 1
+        ? 'Light polish: keep structure close, remove stiff AI clichés.'
+        : intensity === 2
+        ? 'Balanced rewrite: vary sentence lengths and phrasing naturally.'
+        : 'Deep restructure: reorganize flow and rhythm for authentic human voice while keeping facts intact.';
+
+      const freezeNote = freezeList.length
+        ? `Do NOT alter these exact words/terms: ${freezeList.join(', ')}.`
+        : '';
+
+      const prompt = `Rewrite the text below in "${mode}" style so it reads naturally like a thoughtful human writer, with varied sentence rhythm (higher burstiness) and zero generic AI clichés.
+Intensity: ${levelDesc}
+${freezeNote}
+Preserve the original meaning and facts. Return ONLY the rewritten text with no preamble or quotes.
+
+TEXT:
+${text}`;
+
+      try {
+        const output = (await callGemini(prompt, false)).trim();
+        if (output) return { text: output, engine: `Gemini (${state.model}) • ${mode} mode` };
+      } catch (err) {
+        console.warn('Humanizer API fallback:', err);
+        showToast('API error — fell back to Offline Local Rewriter');
+      }
+      return {
+        text: runLocalHumanizer(text, freezeList, intensity),
+        engine: 'Offline Local Rewriter (fallback)'
+      };
+    }
+
+    function renderWordDiff(original, revised, showDiff) {
+      if (!showDiff) return escapeHtml(revised);
+      const origSet = new Set((original.toLowerCase().match(/\b[\w'-]+\b/g) || []));
+      return revised.split(/(\s+)/).map(tok => {
+        if (/^\s+$/.test(tok)) return tok;
+        const clean = tok.toLowerCase().replace(/^[^\w']+|[^\w']+$/g, '');
+        if (clean && !origSet.has(clean)) {
+          return `<span class="diff-added">${escapeHtml(tok)}</span>`;
+        }
+        return escapeHtml(tok);
+      }).join('');
+    }
+
+    // --- EVENT WIRING ---
+    document.querySelectorAll('nav.tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        $('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    function updateInputCounts() {
+      const txt = $('detectorInput').value;
+      $('detWords').textContent = `${countWords(txt)} words`;
+      $('detSentences').textContent = `${splitSentences(txt).length} sentences`;
+    }
+    $('detectorInput').addEventListener('input', updateInputCounts);
+    $('humanizerInput').addEventListener('input', () => {
+      $('humInWords').textContent = `${countWords($('humanizerInput').value)} words`;
+    });
+
+    $('loadSampleBtn').addEventListener('click', () => {
+      $('detectorInput').value = SAMPLE_AI_TEXT;
+      updateInputCounts();
+      showToast('Loaded sample text');
+    });
+
+    $('clearInputBtn').addEventListener('click', () => {
+      $('detectorInput').value = '';
+      updateInputCounts();
+    });
+
+    $('fileUpload').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        $('detectorInput').value = ev.target.result;
+        updateInputCounts();
+        showToast(`Loaded ${file.name}`);
+      };
+      reader.readAsText(file);
+    });
+
+    $('scanBtn').addEventListener('click', async () => {
+      const text = $('detectorInput').value.trim();
+      if (!text) return showToast('Paste some text first');
+      $('scanBtn').disabled = true;
+      $('scanBtn').textContent = 'Scanning...';
+      try {
+        const report = await runHybridDetection(text);
+        state.lastBefore = { text, report };
+        renderDetectionReport(report, $('highlightedOutput'), $('sentenceInspector'));
+      } finally {
+        $('scanBtn').disabled = false;
+        $('scanBtn').textContent = 'Scan for AI Patterns';
+      }
+    });
+
+    $('sendToHumanizerBtn').addEventListener('click', () => {
+      const text = $('detectorInput').value.trim();
+      if (!text) return showToast('Nothing to send yet');
+      $('humanizerInput').value = text;
+      $('humInWords').textContent = `${countWords(text)} words`;
+      document.querySelector('nav.tabs button[data-tab="humanizer"]').click();
+    });
+
+    $('modeBar').addEventListener('click', e => {
+      const chip = e.target.closest('.mode-chip');
+      if (!chip) return;
+      document.querySelectorAll('.mode-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      state.mode = chip.dataset.mode;
+    });
+
+    $('intensitySlider').addEventListener('input', e => {
+      state.intensity = Number(e.target.value);
+      $('intensityLabel').textContent = ['', 'Light', 'Balanced', 'Deep Restructure'][state.intensity];
+    });
+
+    $('humanizeBtn').addEventListener('click', async () => {
+      const text = $('humanizerInput').value.trim();
+      if (!text) return showToast('Paste text in Original Draft first');
+      const freezeList = $('freezeWords').value.split(',').map(s => s.trim()).filter(Boolean);
+
+      $('humanizeBtn').disabled = true;
+      $('humanizeBtn').textContent = 'Humanizing...';
+      try {
+        const res = await runHumanizer(text, state.mode, state.intensity, freezeList);
+        state.lastHumanizedPlain = res.text;
+        $('humanizedOutput').innerHTML = renderWordDiff(text, res.text, $('showDiffToggle').checked);
+        $('humOutWords').textContent = `${countWords(res.text)} words`;
+        $('humEngineNote').textContent = res.engine;
+      } finally {
+        $('humanizeBtn').disabled = false;
+        $('humanizeBtn').textContent = 'Humanize Text';
+      }
+    });
+
+    $('showDiffToggle').addEventListener('change', () => {
+      if (!state.lastHumanizedPlain) return;
+      $('humanizedOutput').innerHTML = renderWordDiff(
+        $('humanizerInput').value,
+        state.lastHumanizedPlain,
+        $('showDiffToggle').checked
+      );
+    });
+
+    $('copyHumanizedBtn').addEventListener('click', async () => {
+      if (!state.lastHumanizedPlain) return showToast('No humanized text to copy');
+      await navigator.clipboard.writeText(state.lastHumanizedPlain);
+      showToast('Copied to clipboard');
+    });
+
+    $('rescanBtn').addEventListener('click', async () => {
+      if (!state.lastHumanizedPlain) return showToast('Humanize some text first');
+      const origText = $('humanizerInput').value.trim();
+      $('rescanBtn').disabled = true;
+      $('rescanBtn').textContent = 'Scoring...';
+      try {
+        if (!state.lastBefore || state.lastBefore.text !== origText) {
+          state.lastBefore = { text: origText, report: await runHybridDetection(origText) };
+        }
+        const afterReport = await runHybridDetection(state.lastHumanizedPlain);
+        state.lastAfter = { text: state.lastHumanizedPlain, report: afterReport };
+
+        const b = state.lastBefore.report;
+        const a = state.lastAfter.report;
+        const delta = a.overall - b.overall;
+        const burstDelta = Number((a.burstiness - b.burstiness).toFixed(1));
+
+        $('cmpBeforeScore').textContent = `${b.overall}%`;
+        $('cmpAfterScore').textContent = `${a.overall}%`;
+        $('cmpDelta').textContent = `${delta > 0 ? '+' : ''}${delta}%`;
+        $('cmpDelta').style.color = delta <= 0 ? 'var(--emerald)' : 'var(--red)';
+        $('cmpBurstDelta').textContent = `${burstDelta >= 0 ? '+' : ''}${burstDelta}`;
+        $('compareStatus').textContent = `Compared using ${a.engine}`;
+
+        renderDetectionReport(b, $('cmpBeforeBox'), null);
+        renderDetectionReport(a, $('cmpAfterBox'), null);
+
+        document.querySelector('nav.tabs button[data-tab="compare"]').click();
+      } finally {
+        $('rescanBtn').disabled = false;
+        $('rescanBtn').textContent = 'Re-Scan & Compare';
+      }
+    });
+
+    // Settings Modal
+    $('openSettingsBtn').addEventListener('click', () => {
+      $('apiKeyInput').value = state.apiKey;
+      $('modelSelect').value = state.model;
+      $('settingsModal').classList.add('open');
+    });
+    $('closeSettingsBtn').addEventListener('click', () => $('settingsModal').classList.remove('open'));
+    $('saveSettingsBtn').addEventListener('click', () => {
+      state.apiKey = $('apiKeyInput').value.trim();
+      state.model = $('modelSelect').value;
+      localStorage.setItem('vetri_gemini_key', state.apiKey);
+      localStorage.setItem('vetri_gemini_model', state.model);
+      updateEngineBadge();
+      $('settingsModal').classList.remove('open');
+      showToast(state.apiKey ? 'Gemini Neural Engine enabled' : 'Switched to Offline Local Engine');
+    });
+    $('clearKeyBtn').addEventListener('click', () => {
+      $('apiKeyInput').value = '';
+      state.apiKey = '';
+      localStorage.removeItem('vetri_gemini_key');
+      updateEngineBadge();
+      showToast('API key cleared');
+    });
+
+    updateEngineBadge();
+  </script>
+</body>
+</html>
