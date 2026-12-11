@@ -401,6 +401,17 @@
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
     }
     .small-note { font-size: 0.78rem; color: var(--muted); }
+    .test-status {
+      font-size: 0.8rem;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .test-status.ok { display: block; color: var(--emerald); border-color: var(--emerald); }
+    .test-status.err { display: block; color: var(--red); border-color: var(--red); }
+
     .status-toast {
       position: fixed;
       bottom: 20px;
@@ -414,6 +425,7 @@
       font-weight: 600;
       display: none;
       z-index: 60;
+      max-width: 380px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.5);
     }
     .status-toast.show { display: block; }
@@ -633,12 +645,17 @@
       <div>
         <label class="small-note" for="modelSelect">Model</label>
         <select id="modelSelect" style="margin-top:4px;">
-          <option value="gemini-2.5-flash">gemini-2.5-flash (Fast &amp; Recommended)</option>
-          <option value="gemini-2.5-pro">gemini-2.5-pro (Highest Accuracy)</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fastest &amp; Free Tier)</option>
+          <option value="gemini-3.8-flash">gemini-3.8-flash (High Accuracy &amp; Free Tier)</option>
+          <option value="gemini-4-hydrogen">gemini-4-hydrogen (Gemini 4 Balanced &amp; Free Tier)</option>
         </select>
       </div>
+      <div id="testStatus" class="test-status"></div>
       <div class="toolbar">
-        <button class="btn small" id="clearKeyBtn">Clear Key</button>
+        <div class="toolbar-group">
+          <button class="btn small" id="clearKeyBtn">Clear Key</button>
+          <button class="btn small" id="testKeyBtn">Test Connection</button>
+        </div>
         <button class="btn primary" id="saveSettingsBtn">Save Settings</button>
       </div>
     </div>
@@ -647,6 +664,13 @@
   <div class="status-toast" id="toast"></div>
 
   <script>
+    const VALID_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
+    const savedModel = localStorage.getItem('vetri_gemini_model') || '';
+    const initialModel = VALID_MODELS.includes(savedModel) ? savedModel : 'gemini-3.5-flash-lite';
+    if (savedModel && !VALID_MODELS.includes(savedModel)) {
+      localStorage.setItem('vetri_gemini_model', initialModel);
+    }
+
     // --- STATE ---
     const state = {
       mode: 'Natural',
@@ -655,7 +679,7 @@
       lastAfter: null,
       lastHumanizedPlain: '',
       apiKey: localStorage.getItem('vetri_gemini_key') || '',
-      model: localStorage.getItem('vetri_gemini_model') || 'gemini-2.5-flash'
+      model: initialModel
     };
 
     const AI_MARKERS = [
@@ -664,19 +688,23 @@
       'comprehensive framework', 'multifaceted', 'realm of', 'moreover', 'furthermore',
       'it is worth noting', 'it is important to note', 'in conclusion', 'seamlessly',
       'transformative potential', 'landscape of', 'navigate the complexities',
-      'holistic approach', 'leveraging', 'paramount', 'notably', 'consequently'
+      'holistic approach', 'leveraging', 'paramount', 'notably', 'consequently',
+      'in addition', 'plays a crucial role', 'serves as a', 'additionally', 'robust'
     ];
 
     const LOCAL_REPLACEMENTS = [
-      [/\bdelve into\b/gi, 'look closely at'],
+      [/\bdelve into\b/gi, 'dig into'],
       [/\bin today's rapidly evolving\b/gi, 'in a fast-changing'],
       [/\brapidly evolving\b/gi, 'fast-changing'],
-      [/\bpivotal role\b/gi, 'major part'],
+      [/\bpivotal role\b/gi, 'key part'],
+      [/\bplays a crucial role\b/gi, 'matters a lot'],
       [/\btestament to\b/gi, 'clear sign of'],
       [/\bmoreover,\s*/gi, 'On top of that, '],
       [/\bfurthermore,\s*/gi, 'Also, '],
+      [/\badditionally,\s*/gi, 'Beyond that, '],
+      [/\bin addition,\s*/gi, 'Along with that, '],
       [/\bconsequently,\s*/gi, 'As a result, '],
-      [/\bin conclusion,\s*/gi, 'Overall, '],
+      [/\bin conclusion,\s*/gi, 'All in all, '],
       [/\bit is worth noting that\b/gi, 'Notably,'],
       [/\bit is important to note that\b/gi, 'Keep in mind that'],
       [/\bseamlessly\b/gi, 'smoothly'],
@@ -686,11 +714,15 @@
       [/\bfoster innovation\b/gi, 'encourage new ideas'],
       [/\bholistic approach\b/gi, 'well-rounded approach'],
       [/\bnavigate the complexities of\b/gi, 'handle the challenges in'],
-      [/\btransformative potential\b/gi, 'ability to reshape'],
+      [/\btransformative potential\b/gi, 'power to reshape'],
       [/\bcomprehensive\b/gi, 'thorough'],
       [/\butilize\b/gi, 'use'],
       [/\bfacilitate\b/gi, 'help'],
-      [/\bnumerous\b/gi, 'many']
+      [/\bnumerous\b/gi, 'many'],
+      [/\brobust\b/gi, 'strong'],
+      [/\bserves as a\b/gi, 'works as a'],
+      [/\bin order to\b/gi, 'to'],
+      [/\bdue to the fact that\b/gi, 'because']
     ];
 
     const SAMPLE_AI_TEXT = `Artificial intelligence is rapidly reshaping modern financial analysis by enabling institutions to process vast datasets with remarkable speed and precision. Moreover, through machine learning algorithms, analysts can delve into emerging market trends, automate routine risk assessments, and refine portfolio allocation strategies. Furthermore, the integration of these technologies plays a pivotal role in navigating the complexities of global capital markets. However, it is important to note that this transformative potential also introduces multifaceted challenges regarding algorithmic transparency and regulatory compliance. In conclusion, organizations that seamlessly adopt a holistic approach will achieve sustainable long-term value.`;
@@ -703,13 +735,13 @@
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.remove('show'), 2800);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 3600);
     }
 
     function updateEngineBadge() {
       const badge = $('engineBadge');
       if (state.apiKey) {
-        badge.textContent = 'Hybrid Neural + Local';
+        badge.textContent = `Hybrid (${state.model})`;
         badge.classList.add('online');
       } else {
         badge.textContent = 'Offline Local Engine';
@@ -808,8 +840,10 @@
     }
 
     // --- GEMINI API INTEGRATION ---
-    async function callGemini(prompt, jsonMode = false) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.model)}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+    async function callGemini(prompt, jsonMode = false, overrideKey = null, overrideModel = null) {
+      const apiKey = (overrideKey ?? state.apiKey).trim();
+      const model = overrideModel ?? state.model;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
       const body = {
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: jsonMode
@@ -818,15 +852,29 @@
       };
       const res = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
         body: JSON.stringify(body)
       });
       if (!res.ok) {
-        const err = await res.text();
-        throw new Error(`API ${res.status}: ${err.slice(0, 140)}`);
+        let detail = '';
+        try {
+          const errJson = await res.json();
+          detail = errJson.error?.message || JSON.stringify(errJson);
+        } catch {
+          detail = await res.text();
+        }
+        throw new Error(`API ${res.status}: ${detail.slice(0, 140)}`);
       }
       const data = await res.json();
       return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    }
+
+    function parseJsonSafe(raw) {
+      const cleaned = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
+      return JSON.parse(cleaned);
     }
 
     async function runHybridDetection(text) {
@@ -846,7 +894,7 @@ Return ONLY valid JSON with this exact schema:
 TEXT:
 ${text}`;
         const raw = await callGemini(prompt, true);
-        const parsed = JSON.parse(raw);
+        const parsed = parseJsonSafe(raw);
         if (typeof parsed.overall_ai_percent === 'number' && Array.isArray(parsed.sentences) && parsed.sentences.length) {
           const blended = Math.round(parsed.overall_ai_percent * 0.75 + local.overall * 0.25);
           return {
@@ -863,7 +911,7 @@ ${text}`;
         }
       } catch (err) {
         console.warn('Gemini fallback to local:', err);
-        showToast('Neural API unavailable — used Local Stylometry');
+        showToast(`${err.message} — fell back to Local Stylometry`);
       }
       return local;
     }
@@ -930,8 +978,11 @@ ${text}`;
       if (intensity >= 2) {
         const sents = splitSentences(working);
         working = sents.map((s, idx) => {
-          if (intensity === 3 && idx % 3 === 1 && s.includes(', and ')) {
+          if (s.includes(', and ') && (intensity === 3 || idx % 2 === 1)) {
             return s.replace(', and ', '. Also, ');
+          }
+          if (intensity === 3 && s.includes(', which ')) {
+            return s.replace(', which ', '. This ');
           }
           return s;
         }).join(' ');
@@ -974,7 +1025,7 @@ ${text}`;
         if (output) return { text: output, engine: `Gemini (${state.model}) • ${mode} mode` };
       } catch (err) {
         console.warn('Humanizer API fallback:', err);
-        showToast('API error — fell back to Offline Local Rewriter');
+        showToast(`${err.message} — fell back to Offline Local Rewriter`);
       }
       return {
         text: runLocalHumanizer(text, freezeList, intensity),
@@ -1143,12 +1194,44 @@ ${text}`;
     });
 
     // Settings Modal
+    function clearTestStatus() {
+      const box = $('testStatus');
+      box.className = 'test-status';
+      box.textContent = '';
+    }
+
     $('openSettingsBtn').addEventListener('click', () => {
       $('apiKeyInput').value = state.apiKey;
       $('modelSelect').value = state.model;
+      clearTestStatus();
       $('settingsModal').classList.add('open');
     });
     $('closeSettingsBtn').addEventListener('click', () => $('settingsModal').classList.remove('open'));
+
+    $('testKeyBtn').addEventListener('click', async () => {
+      const key = $('apiKeyInput').value.trim();
+      const model = $('modelSelect').value;
+      const box = $('testStatus');
+      if (!key) {
+        box.className = 'test-status err';
+        box.textContent = 'Paste a Gemini API key first.';
+        return;
+      }
+      $('testKeyBtn').disabled = true;
+      $('testKeyBtn').textContent = 'Testing...';
+      try {
+        const reply = await callGemini('Reply with just the word OK.', false, key, model);
+        box.className = 'test-status ok';
+        box.textContent = `Connected to ${model}! (${reply.trim().slice(0, 20)})`;
+      } catch (err) {
+        box.className = 'test-status err';
+        box.textContent = `Connection failed: ${err.message}`;
+      } finally {
+        $('testKeyBtn').disabled = false;
+        $('testKeyBtn').textContent = 'Test Connection';
+      }
+    });
+
     $('saveSettingsBtn').addEventListener('click', () => {
       state.apiKey = $('apiKeyInput').value.trim();
       state.model = $('modelSelect').value;
@@ -1156,12 +1239,14 @@ ${text}`;
       localStorage.setItem('vetri_gemini_model', state.model);
       updateEngineBadge();
       $('settingsModal').classList.remove('open');
-      showToast(state.apiKey ? 'Gemini Neural Engine enabled' : 'Switched to Offline Local Engine');
+      showToast(state.apiKey ? `Gemini enabled (${state.model})` : 'Switched to Offline Local Engine');
     });
+
     $('clearKeyBtn').addEventListener('click', () => {
       $('apiKeyInput').value = '';
       state.apiKey = '';
       localStorage.removeItem('vetri_gemini_key');
+      clearTestStatus();
       updateEngineBadge();
       showToast('API key cleared');
     });
