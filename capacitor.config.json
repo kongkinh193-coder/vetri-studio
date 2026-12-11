@@ -3,6 +3,11 @@
   "appName": "VETRI Studio",
   "webDir": "www",
   "bundledWebRuntime": false,
+  "server": {
+    "url": "https://kongkinh193-coder.github.io/vetri-studio/www/",
+    "cleartext": false,
+    "errorPath": "index.html"
+  },
   "android": {
     "allowMixedContent": true,
     "backgroundColor": "#14090a"
