@@ -9,16 +9,17 @@ jobs:
   build-windows-exe:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 22
+          package-manager-cache: false
       - name: Install dependencies
         run: npm install
       - name: Build Windows Installer & Portable EXE
         run: npm run build:win
       - name: Upload Windows EXE Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: VETRI-Studio-Windows-PC
           path: dist/*.exe
@@ -26,19 +27,21 @@ jobs:
   build-android-apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
-      - uses: actions/setup-java@v4
+          node-version: 22
+          package-manager-cache: false
+      - uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
       - name: Install dependencies
         run: npm install
-      - name: Add and sync Android project
+      - name: Add Android project and generate VETRI icon
         run: |
           npx cap add android
+          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#14090a' --iconBackgroundColorDark '#14090a' --splashBackgroundColor '#14090a' --splashBackgroundColorDark '#14090a'
           npx cap sync android
       - name: Compile Android Debug APK
         run: |
@@ -46,7 +49,7 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
       - name: Upload Android APK Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: VETRI-Studio-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
