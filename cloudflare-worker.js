@@ -1,15 +1,11 @@
 /**
- * VETRINIZER — Free Cloudflare Worker Proxy (No User API Key Required)
+ * VETRINIZER — Cloudflare Worker Proxy + Static Asset Router
+ * Deployed at: https://vetri-studio.kongkinh193.workers.dev
  *
- * Setup (~2 minutes):
- * 1. Open https://dash.cloudflare.com -> Workers & Pages -> Create Worker -> name it "vetrinizer-proxy".
- * 2. Paste this code and click "Deploy".
- * 3. Go to Worker Settings -> Variables and Secrets -> Add Secret:
- *      Name:  GEMINI_API_KEY
- *      Value: <your Google AI Studio API key>
- * 4. Copy your Worker URL (e.g., https://vetrinizer-proxy.yourname.workers.dev)
- *    and paste it into VETRINIZER -> Connection Settings -> Cloudflare Proxy,
- *    OR put it inside DEFAULT_PROXY_URL in www/index.html so every user connects automatically.
+ * Add your secret in Cloudflare Dashboard:
+ *   Workers & Pages -> vetri-studio -> Settings -> Variables and Secrets -> Add Secret
+ *   Name:  GEMINI_API_KEY
+ *   Value: <your Google AI Studio API key>
  */
 
 const ALLOWED_MODELS = new Set([
@@ -27,19 +23,39 @@ const CORS_HEADERS = {
 
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+
+    // Handle CORS preflight
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
 
+    // Health check on GET /api
+    if (request.method === 'GET' && (url.pathname === '/api' || url.pathname === '/api/')) {
+      return new Response(JSON.stringify({
+        ok: true,
+        service: 'VETRINIZER Gemini Proxy',
+        keyConfigured: Boolean(env.GEMINI_API_KEY)
+      }), {
+        status: 200,
+        headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' }
+      });
+    }
+
+    // Serve static app files for any non-API GET request
+    if (request.method === 'GET' && env.ASSETS) {
+      return env.ASSETS.fetch(request);
+    }
+
     if (request.method !== 'POST') {
-      return new Response(JSON.stringify({ error: 'Method not allowed' }), {
+      return new Response(JSON.stringify({ error: 'Method not allowed. Send POST to /api.' }), {
         status: 405,
         headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' }
       });
     }
 
     if (!env.GEMINI_API_KEY) {
-      return new Response(JSON.stringify({ error: 'Server GEMINI_API_KEY secret is not configured.' }), {
+      return new Response(JSON.stringify({ error: 'Server GEMINI_API_KEY secret is not configured in Cloudflare.' }), {
         status: 500,
         headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' }
       });
@@ -65,7 +81,7 @@ export default {
         },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: generationConfig || { temperature: 0.75 }
+          generationConfig: generationConfig || { temperature: 0.5 }
         })
       });
 
