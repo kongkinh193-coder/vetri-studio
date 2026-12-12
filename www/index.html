@@ -942,7 +942,7 @@
     ::-webkit-scrollbar-thumb:hover { background: rgba(160, 74, 78, 0.38); }
 
 
-    /* 4-Category Turnitin + QuillBot Highlighting & Breakdown Bar */
+    /* 4-Category Forensic Highlighting & Breakdown Bar */
     .sent.ai_paraphrased {
       background: rgba(234, 88, 12, 0.14);
       border-bottom: 2px solid #ea580c;
@@ -1335,10 +1335,10 @@
         <span class="hero-kicker">Luminous Studio • Online Neural Precision</span>
         <h1 class="hero-title">Write unmistakably like yourself—detected and refined in real time.</h1>
         <p class="hero-desc">
-          VETRINIZER blends chunked Gemini neural forensics, 9 QuillBot-grade rewriting modes, and your personal <strong>Voice DNA</strong> inside a seamless, distraction-free studio.
+          VETRINIZER blends chunked Gemini neural forensics, 9 precision rewriting modes, and your personal <strong>Voice DNA</strong> inside a seamless, distraction-free studio.
         </p>
         <div class="hero-badges">
-          <span class="hero-tag">Turnitin + QuillBot 4-Way Forensic Rubric</span>
+          <span class="hero-tag">4-Way Forensic Writing Rubric</span>
           <span class="hero-tag">My Voice DNA Cloning</span>
           <span class="hero-tag">Zero-Shuffle Meaning-Locked Humanizer</span>
           <span class="hero-tag">Cloudflare Zero-Key Ready</span>
@@ -1384,9 +1384,9 @@
             </div>
             <div class="toolbar-group">
               <select id="detectorLens" title="Forensic detection rubric" style="width:auto;padding:7px 12px;font-size:0.78rem;border-radius:999px;">
-                <option value="dual">Dual Lens (Turnitin + QuillBot)</option>
-                <option value="turnitin">Turnitin-Style Strict Academic</option>
-                <option value="quillbot">QuillBot-Style 4-Category</option>
+                <option value="dual">Dual Lens (Academic + 4-Way)</option>
+                <option value="academic">Strict Academic Lens</option>
+                <option value="granular">Granular 4-Category Lens</option>
               </select>
               <button class="btn primary" id="scanBtn">Online Forensic Scan</button>
             </div>
@@ -1541,7 +1541,7 @@
           </div>
 
           <div class="toolbar">
-            <span class="small-note">Click any rewritten sentence on the right for 3 instant QuillBot-style alternatives.</span>
+            <span class="small-note">Click any rewritten sentence on the right for 3 instant phrasing alternatives.</span>
             <button class="btn primary" id="humanizeBtn">Humanize Online</button>
           </div>
         </div>
@@ -2319,11 +2319,11 @@
       return JSON.parse(cleaned);
     }
 
-    // --- STRICT ONLINE 4-CATEGORY FORENSIC AI DETECTOR (TURNITIN + QUILLBOT RUBRIC) ---
+    // --- STRICT ONLINE 4-CATEGORY FORENSIC AI DETECTOR ---
     const LENS_INSTRUCTIONS = {
-      dual: 'Apply a combined Turnitin + QuillBot forensic rubric: evaluate segment-level predictability, uniform academic transitions, thesaurus-spun AI paraphrasing footprints, and light grammar-polish edits.',
-      turnitin: 'Apply a Turnitin-style strict academic rubric: prioritize detecting pure AI-generated segments and AI-generated text disguised by automated paraphrasers/spinners, checking paragraph-wide rhythm consistency and formulaic structure.',
-      quillbot: 'Apply a QuillBot-style 4-way precision rubric: clearly separate AI-generated prose, AI-generated & AI-paraphrased prose, Human-written & AI-refined prose (e.g. grammar/flow polish), and purely Human-written prose.'
+      dual: 'Apply a combined academic and 4-way forensic rubric: evaluate segment-level predictability, uniform academic transitions, thesaurus-spun AI paraphrasing footprints, and light grammar-polish edits.',
+      academic: 'Apply a strict academic forensic rubric: prioritize detecting pure AI-generated segments and AI-generated text disguised by automated paraphrasers/spinners, checking paragraph-wide rhythm consistency and formulaic structure.',
+      granular: 'Apply a granular 4-way precision rubric: clearly separate AI-generated prose, AI-generated & AI-paraphrased prose, Human-written & AI-refined prose (e.g. grammar/flow polish), and purely Human-written prose.'
     };
 
     function normalizeCategoryLabel(rawLabel, score) {
@@ -2362,14 +2362,14 @@
         if (onProgress) onProgress(i + 1, chunks.length, `Online forensic scan (${lens.toUpperCase()}): chunk ${i + 1} of ${chunks.length}...`);
 
         const chunk = chunks[i];
-        const prompt = `You are a forensic linguistic AI detector modeled on Turnitin AI Writing Detection and QuillBot's 4-way AI Detector.
+        const prompt = `You are a forensic linguistic AI writing detector using a 4-category academic and stylistic analysis rubric.
 ${lensGuide}
 
 Analyze EVERY sentence in its surrounding paragraph context on:
 1. Token predictability / low-perplexity LLM phrasing and overly balanced clause rhythm
 2. Generic transitions and abstract filler typical of AI writers
-3. AI-paraphraser / spinner footprints (synonym swaps sitting on top of an LLM skeleton — Turnitin's "AI-paraphrased" signal)
-4. Light AI refinement of genuine human ideas (QuillBot's "Human-written & AI-refined" signal)${voiceCompareNote}
+3. AI-paraphraser / spinner footprints (synonym swaps sitting on top of an LLM skeleton — "AI-paraphrased" signal)
+4. Light AI refinement of genuine human ideas ("Human-written & AI-refined" signal)${voiceCompareNote}
 
 Classify EVERY sentence strictly into one of 4 labels:
 - "ai" (score 72-98): AI-generated only (strong raw LLM signature)
@@ -2424,12 +2424,12 @@ ${chunk}`;
       };
       breakdown.human = Math.max(0, 100 - breakdown.ai - breakdown.ai_paraphrased - breakdown.human_refined);
 
-      // Combined AI score weights raw AI + AI-paraphrased heavily (like Turnitin's total AI indicator)
+      // Combined AI score weights raw AI + AI-paraphrased heavily for an academic-grade total indicator
       const sentenceWeightedOverall = Math.round(weightedAiSum / denom);
-      const turnitinStyleTotal = Math.min(99, breakdown.ai + breakdown.ai_paraphrased + Math.round(breakdown.human_refined * 0.35));
-      const overall = Math.max(0, Math.min(99, Math.round(sentenceWeightedOverall * 0.65 + turnitinStyleTotal * 0.35)));
+      const weightedCategoryTotal = Math.min(99, breakdown.ai + breakdown.ai_paraphrased + Math.round(breakdown.human_refined * 0.35));
+      const overall = Math.max(0, Math.min(99, Math.round(sentenceWeightedOverall * 0.65 + weightedCategoryTotal * 0.35)));
       const via = state.connMode === 'proxy' ? 'Cloud Proxy' : 'Direct API';
-      const lensName = lens === 'turnitin' ? 'Turnitin-Style' : (lens === 'quillbot' ? 'QuillBot 4-Way' : 'Turnitin + QuillBot Dual');
+      const lensName = lens === 'academic' ? 'Strict Academic' : (lens === 'granular' ? 'Granular 4-Way' : 'Dual Forensic');
 
       return {
         ...stats,
@@ -2462,7 +2462,7 @@ ${chunk}`;
           $('verdictLabel').textContent = 'Likely Human-Written';
           $('verdictLabel').style.color = 'var(--emerald)';
         }
-        $('verdictSub').textContent = `Scored via ${report.engine}. Probabilistic forensic estimate (not an official Turnitin/QuillBot server score).`;
+        $('verdictSub').textContent = `Scored via ${report.engine}. Probabilistic writing estimate for self-checking and clarity (not an official third-party institutional score).`;
 
         if (report.breakdown) {
           $('categoryBreakdown').classList.add('show');
@@ -2552,7 +2552,7 @@ ${chunk}`;
       });
     }
 
-    // --- STRICT ONLINE MY-VOICE & QUILLBOT-GRADE HUMANIZER ---
+    // --- STRICT ONLINE MY-VOICE & PRECISION HUMANIZER ---
     function extractAutoLockedTerms(text) {
       const matches = text.match(/\([A-Z][A-Za-z\s.&]+,\s*\d{4}[a-z]?\)|\b\d+(?:\.\d+)?%|\$[\d,.]+|\£[\d,.]+|\€[\d,.]+|\b(?:19|20)\d{2}\b/g) || [];
       return Array.from(new Set(matches)).slice(0, 25);
