@@ -1425,7 +1425,7 @@
 
       <div id="connProxyBox" style="display:none;">
         <label class="small-note" for="proxyUrlInput">Cloudflare Worker Proxy URL</label>
-        <input type="url" id="proxyUrlInput" placeholder="https://vetrinizer-proxy.yourname.workers.dev" style="margin-top:5px;" />
+        <input type="url" id="proxyUrlInput" placeholder="https://vetri-studio.kongkinh193.workers.dev/api" style="margin-top:5px;" />
         <p class="small-note" style="margin-top:5px;">Keeps your Gemini API key hidden on Cloudflare so anyone using your PC/Android app needs zero API key setup.</p>
       </div>
 
@@ -1460,7 +1460,7 @@
 <script>
     // OPTIONAL: After deploying cloudflare-worker.js, paste your worker URL below
     // so every PC & Android user connects automatically with zero API key setup:
-    const DEFAULT_PROXY_URL = '';
+    const DEFAULT_PROXY_URL = 'https://vetri-studio.kongkinh193.workers.dev/api';
 
     // --- CONFIG & STATE ---
     const VALID_MODELS = [
@@ -1480,7 +1480,7 @@
     const storedModelRaw = localStorage.getItem('vetrinizer_model') ?? localStorage.getItem('vetri_gemini_model') ?? '';
     const initModel = VALID_MODELS.includes(storedModelRaw) ? storedModelRaw : 'gemini-3.5-flash-lite';
     const storedProxy = localStorage.getItem('vetrinizer_proxy_url') || DEFAULT_PROXY_URL;
-    const storedConnMode = localStorage.getItem('vetrinizer_conn_mode') || (storedProxy ? 'proxy' : 'apikey');
+    const storedConnMode = localStorage.getItem('vetrinizer_conn_mode') || (storedKey ? 'apikey' : (storedProxy ? 'proxy' : 'apikey'));
 
     const state = {
       mode: 'My Voice',
