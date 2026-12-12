@@ -1,4 +1,4 @@
-name: Build VETRI Studio PC (.exe) & Android (.apk)
+name: Build VETRINIZER PC (.exe) & Android (.apk)
 
 on:
   push:
@@ -21,7 +21,7 @@ jobs:
       - name: Upload Windows EXE Artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: VETRI-Studio-Windows-PC
+          name: VETRINIZER-Windows-PC
           path: dist/*.exe
 
   build-android-apk:
@@ -38,10 +38,10 @@ jobs:
           java-version: '17'
       - name: Install dependencies
         run: npm install
-      - name: Add Android project and generate VETRI icon
+      - name: Add Android project and generate VETRINIZER icon
         run: |
           npx cap add android
-          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#14090a' --iconBackgroundColorDark '#14090a' --splashBackgroundColor '#14090a' --splashBackgroundColorDark '#14090a'
+          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#fdf8f2' --iconBackgroundColorDark '#1f0e10' --splashBackgroundColor '#fdf8f2' --splashBackgroundColorDark '#1f0e10'
           npx cap sync android
       - name: Compile Android Debug APK
         run: |
@@ -51,5 +51,5 @@ jobs:
       - name: Upload Android APK Artifact
         uses: actions/upload-artifact@v7
         with:
-          name: VETRI-Studio-Android-APK
+          name: VETRINIZER-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk

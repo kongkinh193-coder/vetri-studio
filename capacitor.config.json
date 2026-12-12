@@ -1,15 +1,14 @@
 {
   "appId": "com.vetri.studio",
-  "appName": "VETRI Studio",
+  "appName": "VETRINIZER",
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
     "url": "https://kongkinh193-coder.github.io/vetri-studio/www/",
-    "cleartext": false,
-    "errorPath": "index.html"
+    "cleartext": false
   },
   "android": {
     "allowMixedContent": true,
-    "backgroundColor": "#14090a"
+    "backgroundColor": "#fdf8f2"
   }
 }

@@ -1,8 +1,8 @@
 {
-  "name": "vetri-studio",
-  "version": "1.0.0",
-  "description": "VETRI Studio - Advanced AI Content Detector & Multi-Mode Humanizer for Desktop and Android",
-  "author": "VETRI Studio",
+  "name": "vetrinizer",
+  "version": "3.1.0",
+  "description": "VETRINIZER - Luminous Online Neural AI Detector, Voice DNA & Humanizer for Desktop and Android",
+  "author": "VETRINIZER",
   "main": "electron/main.js",
   "scripts": {
     "start": "electron .",
@@ -24,7 +24,7 @@
   },
   "build": {
     "appId": "com.vetri.studio",
-    "productName": "VETRI Studio",
+    "productName": "VETRINIZER",
     "publish": null,
     "directories": {
       "output": "dist"
