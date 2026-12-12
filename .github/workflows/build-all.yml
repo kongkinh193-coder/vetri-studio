@@ -36,6 +36,46 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+      - name: Route Maven Central through Google mirror (fix 429 rate limits)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat << 'EOF' > ~/.gradle/init.d/maven-mirror.gradle
+          def mirrorUrl = "https://maven-central.storage-download.googleapis.com/maven2/"
+
+          def patchRepos = { RepositoryHandler repos ->
+            repos.all { ArtifactRepository repo ->
+              if (repo instanceof MavenArtifactRepository && repo.name != "MavenCentralFallback") {
+                def u = repo.url.toString()
+                if (u.startsWith("https://repo.maven.apache.org/maven2") || u.startsWith("https://repo1.maven.org/maven2")) {
+                  repo.setUrl(mirrorUrl)
+                }
+              }
+            }
+          }
+
+          gradle.settingsEvaluated { settings ->
+            patchRepos(settings.pluginManagement.repositories)
+            patchRepos(settings.dependencyResolutionManagement.repositories)
+          }
+
+          gradle.allprojects { project ->
+            patchRepos(project.buildscript.repositories)
+            patchRepos(project.repositories)
+          }
+
+          gradle.afterProject { project ->
+            try {
+              if (project.repositories.findByName("MavenCentralFallback") == null) {
+                project.repositories.maven {
+                  name = "MavenCentralFallback"
+                  url = "https://repo.maven.apache.org/maven2/"
+                }
+              }
+            } catch (ignored) {}
+          }
+          EOF
       - name: Install dependencies
         run: npm install
       - name: Add Android project and generate VETRINIZER icon
