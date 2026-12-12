@@ -8,12 +8,5 @@
     "directory": "./www",
     "binding": "ASSETS",
     "run_worker_first": ["/api", "/api/*", "/auth", "/auth/*"]
-  },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "vetrinizer-db",
-      "database_id": "PASTE_YOUR_D1_DATABASE_ID_HERE"
-    }
-  ]
+  }
 }
