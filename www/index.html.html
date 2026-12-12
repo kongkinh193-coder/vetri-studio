@@ -1,0 +1,3047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>VETRINIZER — Luminous Neural AI Detector &amp; Humanizer</title>
+  <style>
+    :root {
+      /* Blended Luminous Studio Palette (Ivory • Blush Coral • Champagne Gold • Lacquered Crimson) */
+      --bg-ivory: #fdf8f2;
+      --bg-blush: #f7dfd7;
+      --bg-champagne: #f8ebc8;
+      --surface: rgba(255, 252, 248, 0.72);
+      --surface-strong: rgba(255, 253, 250, 0.88);
+      --surface-2: rgba(251, 240, 234, 0.76);
+      --input-bg: rgba(255, 253, 250, 0.84);
+      --border: rgba(180, 92, 86, 0.16);
+      --border-strong: rgba(180, 92, 86, 0.30);
+      --glass-highlight: rgba(255, 255, 255, 0.88);
+
+      --text: #271314;
+      --muted: #6f5355;
+
+      --red: #c81e3a;
+      --red-dark: #9f1239;
+      --red-soft: #e11d48;
+      --red-bg: rgba(200, 30, 58, 0.12);
+
+      --yellow: #b47712;
+      --yellow-bright: #e0a72e;
+      --yellow-dark: #925c0b;
+      --yellow-bg: rgba(224, 167, 46, 0.16);
+
+      --accent-crimson: #b01834;
+      --accent-gold: #a66c0f;
+      --amber: #d97706;
+      --emerald: #0f766e;
+      --emerald-bg: rgba(15, 118, 110, 0.12);
+
+      --shadow-card: 0 20px 44px -22px rgba(128, 32, 42, 0.18), 0 4px 16px -4px rgba(176, 124, 34, 0.08);
+      --shadow-hover: 0 26px 54px -22px rgba(128, 32, 42, 0.24), 0 8px 20px -6px rgba(176, 124, 34, 0.12);
+      --radius: 22px;
+      --radius-md: 15px;
+      --radius-sm: 11px;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
+      background-color: var(--bg-ivory);
+      background-image:
+        radial-gradient(62% 52% at 10% 8%, rgba(246, 198, 186, 0.62) 0%, rgba(246, 198, 186, 0) 70%),
+        radial-gradient(56% 48% at 92% 12%, rgba(247, 224, 168, 0.68) 0%, rgba(247, 224, 168, 0) 68%),
+        radial-gradient(54% 50% at 78% 92%, rgba(243, 196, 188, 0.45) 0%, rgba(243, 196, 188, 0) 70%),
+        radial-gradient(46% 46% at 18% 85%, rgba(249, 235, 196, 0.55) 0%, rgba(249, 235, 196, 0) 68%),
+        linear-gradient(135deg, #fdf8f2 0%, #fbf0ea 50%, #fbf4e3 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    /* Soft drifting studio light veil */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -15%;
+      pointer-events: none;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.72), transparent 44%),
+        radial-gradient(circle at 75% 65%, rgba(245, 184, 174, 0.22), transparent 46%);
+      animation: studioAmbient 18s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+    @keyframes studioAmbient {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(2.5%, -2%, 0) scale(1.04); }
+    }
+
+    /* Sticky Frosted Glass Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(253, 248, 242, 0.72);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border-bottom: 1px solid rgba(180, 92, 86, 0.14);
+      box-shadow: 0 8px 30px -16px rgba(128, 32, 42, 0.14);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: background 0.3s var(--ease-smooth), box-shadow 0.3s var(--ease-smooth);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 800;
+      font-size: 1.12rem;
+      letter-spacing: 0.04em;
+    }
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #c81e3a 0%, #9f1239 48%, #d99b26 100%);
+      display: grid;
+      place-items: center;
+      color: #fffaf0;
+      font-weight: 900;
+      font-size: 1.08rem;
+      box-shadow:
+        0 8px 18px -6px rgba(159, 18, 57, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.55);
+      transition: transform 0.35s var(--ease-spring), box-shadow 0.35s var(--ease-spring);
+    }
+    .brand:hover .brand-badge {
+      transform: translateY(-1px) rotate(-3deg) scale(1.04);
+      box-shadow: 0 12px 24px -6px rgba(159, 18, 57, 0.52), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+    }
+    .brand-name {
+      background: linear-gradient(100deg, #881337 0%, #be123c 52%, #b47712 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+    }
+
+    .pill {
+      font-size: 0.73rem;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(255, 252, 248, 0.85);
+      color: var(--accent-gold);
+      border: 1px solid rgba(180, 119, 18, 0.28);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px -6px rgba(128, 32, 42, 0.14);
+      transition: all 0.28s var(--ease-spring);
+    }
+    .pill.ready {
+      background: rgba(15, 118, 110, 0.09);
+      color: var(--emerald);
+      border-color: rgba(15, 118, 110, 0.28);
+    }
+    .pill.blocked {
+      background: rgba(200, 30, 58, 0.09);
+      color: var(--red);
+      border-color: rgba(200, 30, 58, 0.28);
+    }
+    .net-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    /* Fluid Sliding-Pill Navigation */
+    nav.tabs {
+      position: relative;
+      display: inline-flex;
+      gap: 4px;
+      background: rgba(255, 250, 245, 0.78);
+      padding: 5px;
+      border-radius: 999px;
+      border: 1px solid rgba(180, 92, 86, 0.16);
+      box-shadow: inset 0 1px 3px rgba(128, 32, 42, 0.06), 0 4px 14px -8px rgba(128, 32, 42, 0.12);
+    }
+    .tab-pill-indicator {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      height: calc(100% - 10px);
+      border-radius: 999px;
+      background: linear-gradient(135deg, #b91c3a 0%, #9f1239 58%, #c9891e 100%);
+      box-shadow: 0 8px 18px -6px rgba(159, 18, 57, 0.44), inset 0 1px 1px rgba(255, 255, 255, 0.42);
+      transition: transform 0.42s var(--ease-spring), width 0.42s var(--ease-spring);
+      z-index: 0;
+      pointer-events: none;
+    }
+    nav.tabs button {
+      position: relative;
+      z-index: 1;
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.01em;
+      transition: color 0.28s var(--ease-smooth), transform 0.18s var(--ease-spring);
+      white-space: nowrap;
+    }
+    nav.tabs button:hover { color: var(--red-dark); }
+    nav.tabs button.active { color: #fffaf2; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .offline-banner {
+      display: none;
+      background: linear-gradient(90deg, rgba(185, 28, 58, 0.94), rgba(159, 18, 57, 0.94));
+      color: #fff8f0;
+      text-align: center;
+      padding: 10px 18px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border-bottom: 1px solid rgba(255, 232, 186, 0.45);
+      box-shadow: 0 8px 20px -10px rgba(159, 18, 57, 0.4);
+    }
+    .offline-banner.show { display: block; animation: fadeSlideDown 0.35s var(--ease-spring); }
+
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 22px 26px;
+    }
+
+    /* Photorealistic Blended Hero Showcase */
+    .studio-hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 18px;
+      padding: 18px 24px;
+      border-radius: 26px;
+      background:
+        radial-gradient(60% 95% at 86% 50%, rgba(248, 224, 174, 0.56) 0%, rgba(248, 224, 174, 0) 70%),
+        radial-gradient(50% 85% at 15% 20%, rgba(247, 206, 196, 0.44) 0%, rgba(247, 206, 196, 0) 70%),
+        rgba(255, 252, 248, 0.72);
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      border: 1px solid var(--glass-highlight);
+      box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      overflow: hidden;
+      transition: box-shadow 0.4s var(--ease-spring), transform 0.4s var(--ease-spring);
+      --mx: 0px;
+      --my: 0px;
+    }
+    .studio-hero:hover {
+      box-shadow: var(--shadow-hover), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    }
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 2;
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      width: fit-content;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--red-dark);
+      background: rgba(200, 30, 58, 0.08);
+      border: 1px solid rgba(200, 30, 58, 0.16);
+    }
+    .hero-title {
+      font-size: clamp(1.22rem, 2.2vw, 1.68rem);
+      font-weight: 900;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      background: linear-gradient(105deg, #2b1012 0%, #9f1239 58%, #b07411 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-desc {
+      font-size: 0.87rem;
+      color: var(--muted);
+      max-width: 60ch;
+    }
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .hero-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #5b373a;
+      background: rgba(255, 253, 250, 0.82);
+      border: 1px solid rgba(180, 92, 86, 0.15);
+      padding: 4px 10px;
+      border-radius: 999px;
+      box-shadow: 0 3px 10px -6px rgba(128, 32, 42, 0.16);
+    }
+
+    .hero-visual {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 156px;
+      transform: translate3d(var(--mx), var(--my), 0);
+      transition: transform 0.45s var(--ease-spring);
+    }
+    .hero-art-img {
+      width: 176px;
+      height: 176px;
+      object-fit: cover;
+      border-radius: 50%;
+      /* Soft radial feathering + warm multiply blend so the 3D artwork melts seamlessly into the ivory/blush/gold surface */
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 54%, rgba(0,0,0,0.68) 72%, transparent 98%);
+      mask-image: radial-gradient(circle at 50% 50%, #000 54%, rgba(0,0,0,0.68) 72%, transparent 98%);
+      mix-blend-mode: multiply;
+      filter: contrast(1.04) saturate(1.08);
+      animation: heroFloat 7s ease-in-out infinite;
+      opacity: 0;
+      transition: opacity 0.6s var(--ease-smooth);
+      user-select: none;
+      pointer-events: none;
+    }
+    .hero-art-img.loaded { opacity: 1; }
+    @keyframes heroFloat {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-7px) rotate(1.5deg); }
+    }
+
+    /* Built-in Luminous Glass Prism fallback if assets/hero-art.png is not uploaded yet */
+    .hero-art-fallback {
+      display: none;
+      width: 144px;
+      height: 144px;
+      border-radius: 36px;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0) 48%),
+        linear-gradient(135deg, rgba(200, 30, 58, 0.88) 0%, rgba(159, 18, 57, 0.82) 52%, rgba(224, 167, 46, 0.88) 100%);
+      box-shadow:
+        0 24px 38px -14px rgba(159, 18, 57, 0.42),
+        inset 0 2px 3px rgba(255, 255, 255, 0.72),
+        inset 0 -8px 18px rgba(120, 16, 40, 0.25);
+      animation: heroFloat 7s ease-in-out infinite;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-art-fallback::after {
+      content: "V";
+      font-size: 3.4rem;
+      font-weight: 900;
+      color: rgba(255, 251, 242, 0.94);
+      text-shadow: 0 8px 20px rgba(96, 12, 32, 0.35);
+    }
+
+    /* Smooth Tab Panels */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: tabReveal 0.42s var(--ease-spring) both; }
+    .tab-panel.tab-enter { animation: tabReveal 0.42s var(--ease-spring) both; }
+    @keyframes tabReveal {
+      from { opacity: 0; transform: translateY(12px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 920px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .studio-hero { grid-template-columns: 1fr; padding: 16px 18px; gap: 10px; }
+      .hero-visual { height: 120px; }
+      .hero-art-img { width: 136px; height: 136px; }
+      header { padding: 10px 14px; }
+      main { padding: 14px; }
+    }
+
+    /* Frosted Liquid-Glass Cards */
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      border: 1px solid var(--glass-highlight);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.35s var(--ease-spring), box-shadow 0.35s var(--ease-spring), border-color 0.25s var(--ease-smooth);
+    }
+    .card:hover {
+      box-shadow: var(--shadow-hover), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--red-dark);
+      letter-spacing: -0.005em;
+    }
+
+    /* Tactile Frosted Inputs */
+    textarea, input[type="text"], input[type="password"], input[type="url"], select {
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      font: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      box-shadow: inset 0 2px 6px rgba(128, 32, 42, 0.04);
+      transition: border-color 0.25s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth), background 0.25s var(--ease-smooth);
+    }
+    textarea::placeholder, input::placeholder { color: #9c7e80; }
+    textarea:focus, input:focus, select:focus {
+      background: #ffffff;
+      border-color: rgba(185, 28, 58, 0.45);
+      box-shadow: 0 0 0 4px rgba(200, 30, 58, 0.10), inset 0 1px 3px rgba(128, 32, 42, 0.03);
+    }
+    textarea { min-height: 268px; resize: vertical; line-height: 1.65; }
+
+    input[type="range"] {
+      accent-color: var(--red-dark);
+      cursor: pointer;
+    }
+    input[type="checkbox"] {
+      accent-color: var(--red-dark);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* Smooth Satin Buttons */
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 253, 250, 0.86);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px -6px rgba(128, 32, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.24s var(--ease-spring), box-shadow 0.24s var(--ease-spring), background 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth), color 0.22s var(--ease-smooth);
+      overflow: hidden;
+    }
+    .btn:hover {
+      background: #ffffff;
+      border-color: rgba(185, 28, 58, 0.34);
+      color: var(--red-dark);
+      transform: translateY(-1.5px);
+      box-shadow: 0 10px 20px -10px rgba(128, 32, 42, 0.24);
+    }
+    .btn:active { transform: translateY(0) scale(0.97); }
+    .btn.primary {
+      background: linear-gradient(135deg, #c81e3a 0%, #9f1239 55%, #cb8b1e 100%);
+      border-color: rgba(255, 240, 210, 0.45);
+      color: #fffdf8;
+      text-shadow: 0 1px 2px rgba(80, 8, 22, 0.28);
+      box-shadow: 0 12px 24px -10px rgba(159, 18, 57, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.42);
+    }
+    .btn.primary:hover {
+      filter: brightness(1.06);
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 16px 30px -10px rgba(159, 18, 57, 0.62), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+    }
+    .btn.danger {
+      background: rgba(200, 30, 58, 0.10);
+      border-color: rgba(200, 30, 58, 0.32);
+      color: var(--red-dark);
+    }
+    .btn.danger:hover {
+      background: rgba(200, 30, 58, 0.18);
+      color: var(--red-dark);
+    }
+    .btn.small { padding: 6px 12px; font-size: 0.77rem; }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; transform: none !important; box-shadow: none; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* Smooth Progress Bar */
+    .progress-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      background: rgba(255, 252, 248, 0.88);
+      border: 1px solid rgba(185, 28, 58, 0.22);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      box-shadow: 0 8px 20px -12px rgba(159, 18, 57, 0.2);
+    }
+    .progress-wrap.show, .progress-wrap.active { display: flex; animation: fadeSlideDown 0.3s var(--ease-spring); }
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--red-dark);
+      font-weight: 700;
+    }
+    .progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(180, 92, 86, 0.14);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #c81e3a, #e0a72e);
+      transition: width 0.42s var(--ease-spring);
+    }
+
+    /* Luminous Score Gauge & Metric Tiles */
+    .score-hero {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 16px;
+      background: linear-gradient(135deg, rgba(255, 253, 250, 0.92), rgba(251, 240, 232, 0.72));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .score-circle {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.38rem;
+      flex-shrink: 0;
+      background: conic-gradient(#c81e3a 0%, #e0a72e calc(var(--pct, 0) * 1%), rgba(180, 92, 86, 0.12) 0);
+      position: relative;
+      box-shadow: 0 12px 24px -10px rgba(159, 18, 57, 0.32), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+      transition: transform 0.35s var(--ease-spring);
+    }
+    .score-circle:hover { transform: scale(1.04); }
+    .score-circle::after {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      background: #fffdf9;
+      border-radius: 50%;
+      box-shadow: inset 0 2px 6px rgba(128, 32, 42, 0.08);
+    }
+    .score-circle span { position: relative; z-index: 1; color: var(--red-dark); }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 560px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+    .metric-box {
+      background: rgba(255, 253, 250, 0.78);
+      border: 1px solid var(--border);
+      border-top: 2.5px solid rgba(185, 28, 58, 0.45);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      transition: transform 0.28s var(--ease-spring), box-shadow 0.28s var(--ease-spring), border-color 0.25s;
+    }
+    .metric-box:hover {
+      transform: translateY(-2px);
+      border-top-color: var(--red);
+      box-shadow: 0 10px 20px -12px rgba(128, 32, 42, 0.22);
+    }
+    .metric-label { font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+    .metric-val { font-size: 1.02rem; font-weight: 800; margin-top: 2px; color: var(--red-dark); }
+
+    /* Highlighted Output & Sentence Interactions */
+    .highlight-box {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      min-height: 195px;
+      max-height: 360px;
+      overflow-y: auto;
+      font-size: 0.93rem;
+      line-height: 1.82;
+      box-shadow: inset 0 2px 8px rgba(128, 32, 42, 0.04);
+    }
+    .sent, .hum-sent {
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 6px;
+      transition: background 0.22s var(--ease-smooth), box-shadow 0.22s var(--ease-smooth), transform 0.2s var(--ease-spring);
+    }
+    .sent:hover, .hum-sent:hover {
+      background: rgba(224, 167, 46, 0.18);
+    }
+    .sent.ai {
+      background: var(--red-bg);
+      border-bottom: 2px solid var(--red);
+      color: #4c0b18;
+    }
+    .sent.paraphrased {
+      background: var(--yellow-bg);
+      border-bottom: 2px solid var(--yellow-bright);
+      color: #4d3006;
+    }
+    .sent.human { background: transparent; }
+    .sent.dimmed { opacity: 0.28; }
+    .hum-sent.selected {
+      background: rgba(200, 30, 58, 0.14);
+      box-shadow: 0 0 0 1.5px rgba(200, 30, 58, 0.38);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    .inspector, .alt-panel {
+      background: rgba(255, 252, 248, 0.94);
+      border: 1px solid rgba(180, 119, 18, 0.34);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      font-size: 0.84rem;
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: 0 12px 26px -14px rgba(128, 32, 42, 0.2);
+    }
+    .inspector.show, .inspector.open, .alt-panel.show, .alt-panel.open { display: flex; animation: fadeSlideDown 0.32s var(--ease-spring); }
+
+    .alt-option {
+      background: rgba(251, 244, 236, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 0.86rem;
+      line-height: 1.5;
+      transition: transform 0.24s var(--ease-spring), border-color 0.22s, background 0.22s, box-shadow 0.24s;
+    }
+    .alt-option:hover {
+      border-color: var(--red);
+      background: #ffffff;
+      transform: translateX(3px);
+      box-shadow: 0 8px 18px -10px rgba(159, 18, 57, 0.2);
+    }
+
+    /* Mode Chips & Freeze Tags */
+    .mode-bar { display: flex; flex-wrap: wrap; gap: 7px; }
+    .mode-chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 253, 250, 0.82);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.25s var(--ease-spring), background 0.25s, color 0.25s, border-color 0.25s, box-shadow 0.25s;
+    }
+    .mode-chip:hover {
+      border-color: rgba(185, 28, 58, 0.36);
+      color: var(--red-dark);
+      transform: translateY(-1px);
+    }
+    .mode-chip.active {
+      background: linear-gradient(135deg, #c81e3a 0%, #9f1239 58%, #cc8b1d 100%);
+      color: #fffdf8;
+      border-color: transparent;
+      box-shadow: 0 8px 18px -7px rgba(159, 18, 57, 0.48);
+    }
+    .mode-chip.voice-special {
+      border-color: rgba(180, 119, 18, 0.45);
+      color: var(--accent-gold);
+      background: rgba(248, 232, 188, 0.48);
+    }
+    .mode-chip.voice-special.active {
+      background: linear-gradient(135deg, #b07411 0%, #c81e3a 100%);
+      color: #fffdf8;
+      border-color: transparent;
+    }
+
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+    .freeze-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(248, 235, 200, 0.55);
+      border: 1px solid rgba(180, 119, 18, 0.35);
+      color: var(--accent-gold);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      animation: tabReveal 0.25s var(--ease-spring);
+    }
+    .freeze-chip button {
+      background: none;
+      border: none;
+      color: var(--red);
+      cursor: pointer;
+      font-weight: 900;
+      font-size: 0.82rem;
+    }
+
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .toggle-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+
+    .diff-added {
+      background: rgba(224, 167, 46, 0.22);
+      color: #6b3f04;
+      border-bottom: 1.5px solid #d4941c;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    /* Voice Profile Cards & Drift Banner */
+    .profile-card {
+      background: rgba(255, 253, 250, 0.82);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.28s var(--ease-spring), border-color 0.25s, box-shadow 0.28s;
+    }
+    .profile-card:hover {
+      transform: translateY(-1.5px);
+      box-shadow: 0 10px 22px -12px rgba(128, 32, 42, 0.18);
+    }
+    .profile-card.active {
+      border-color: rgba(185, 28, 58, 0.45);
+      background: linear-gradient(135deg, rgba(255, 253, 250, 0.96), rgba(248, 232, 200, 0.42));
+      box-shadow: 0 12px 26px -14px rgba(159, 18, 57, 0.24);
+    }
+
+    .voice-match-banner {
+      display: none;
+      background: linear-gradient(135deg, rgba(255, 252, 246, 0.92), rgba(248, 232, 194, 0.45));
+      border: 1px solid rgba(180, 119, 18, 0.34);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+    .voice-match-banner.show { display: block; animation: fadeSlideDown 0.32s var(--ease-spring); }
+
+    /* Frosted Glass Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 16, 20, 0.32);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s var(--ease-smooth);
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal {
+      width: 100%;
+      max-width: 530px;
+      background: rgba(255, 252, 248, 0.94);
+      backdrop-filter: blur(26px) saturate(160%);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      border: 1px solid var(--glass-highlight);
+      border-radius: 24px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 30px 70px -20px rgba(96, 16, 28, 0.35), inset 0 1px 0 #ffffff;
+      transform: translateY(14px) scale(0.96);
+      transition: transform 0.36s var(--ease-spring);
+    }
+    .modal-backdrop.open .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .conn-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(246, 232, 224, 0.7);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .conn-tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.81rem;
+      cursor: pointer;
+      transition: all 0.25s var(--ease-spring);
+    }
+    .conn-tab.active {
+      background: linear-gradient(135deg, #c81e3a, #a66c0f);
+      color: #fffdf8;
+      box-shadow: 0 6px 14px -6px rgba(159, 18, 57, 0.45);
+    }
+
+    .small-note { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+    .test-status {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 253, 250, 0.9);
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .test-status.ok { display: block; color: var(--emerald); border-color: rgba(15, 118, 110, 0.4); background: var(--emerald-bg); }
+    .test-status.err { display: block; color: var(--red-dark); border-color: rgba(200, 30, 58, 0.35); background: var(--red-bg); }
+
+    /* Floating Glass Toast */
+    .status-toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: rgba(39, 19, 20, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(240, 198, 116, 0.45);
+      color: #fff8eb;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      z-index: 70;
+      max-width: 420px;
+      box-shadow: 0 18px 36px -12px rgba(45, 12, 18, 0.45);
+      opacity: 0;
+      transform: translateY(14px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.28s var(--ease-smooth), transform 0.34s var(--ease-spring);
+    }
+    .status-toast.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Subtle Styled Scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(160, 74, 78, 0.22); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(160, 74, 78, 0.38); }
+
+
+    /* 4-Category Turnitin + QuillBot Highlighting & Breakdown Bar */
+    .sent.ai_paraphrased {
+      background: rgba(234, 88, 12, 0.14);
+      border-bottom: 2px solid #ea580c;
+      color: #5c1f06;
+    }
+    .sent.human_refined {
+      background: rgba(217, 155, 38, 0.16);
+      border-bottom: 2px solid #d99b26;
+      color: #4d3006;
+    }
+    .cat-breakdown {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(255, 253, 250, 0.82);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .cat-breakdown.show { display: flex; animation: fadeSlideDown 0.32s var(--ease-spring); }
+    .cat-bar-track {
+      display: flex;
+      height: 10px;
+      width: 100%;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(180, 92, 86, 0.10);
+      gap: 1.5px;
+    }
+    .cat-seg { height: 100%; transition: width 0.55s var(--ease-spring); }
+    .cat-seg.ai { background: #c81e3a; }
+    .cat-seg.ai_paraphrased { background: #ea580c; }
+    .cat-seg.human_refined { background: #e0a72e; }
+    .cat-seg.human { background: #0f766e; }
+    .cat-pills {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .cat-pill-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .cat-pill-item span:last-child { color: var(--text); font-weight: 800; }
+
+    /* Fidelity Verification Pill */
+    .fidelity-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.79rem;
+      font-weight: 700;
+      border: 1px solid rgba(15, 118, 110, 0.28);
+      background: rgba(15, 118, 110, 0.08);
+      color: var(--emerald);
+    }
+    .fidelity-banner.show { display: flex; animation: fadeSlideDown 0.3s var(--ease-spring); }
+    .fidelity-banner.warn {
+      border-color: rgba(200, 30, 58, 0.32);
+      background: rgba(200, 30, 58, 0.08);
+      color: var(--red-dark);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">V</div>
+      <span class="brand-name">VETRINIZER</span>
+      <span id="engineBadge" class="pill blocked"><i class="net-dot"></i><span>Setup Required</span></span>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <div class="tab-pill-indicator" id="tabPill"></div>
+      <button class="active" data-tab="detector">AI Detector</button>
+      <button data-tab="humanizer">Humanizer</button>
+      <button data-tab="voice">My Voice</button>
+      <button data-tab="compare">Compare</button>
+    </nav>
+
+    <div class="header-actions">
+      <button class="btn small" id="exportReportBtn" title="Download standalone HTML report">Export Report</button>
+      <button class="btn small" id="openSettingsBtn">Connection Settings</button>
+    </div>
+  </header>
+
+  <div id="offlineBanner" class="offline-banner">
+    No internet connection detected. VETRINIZER runs strictly online via Gemini Neural AI for maximum accuracy (offline mode is disabled). Reconnect to continue.
+  </div>
+
+  <main>
+    <!-- LUMINOUS PHOTOREALISTIC HERO BANNER -->
+    <section class="studio-hero" id="studioHeroCard">
+      <div class="hero-copy">
+        <span class="hero-kicker">Luminous Studio • Online Neural Precision</span>
+        <h1 class="hero-title">Write unmistakably like yourself—detected and refined in real time.</h1>
+        <p class="hero-desc">
+          VETRINIZER blends chunked Gemini neural forensics, 9 QuillBot-grade rewriting modes, and your personal <strong>Voice DNA</strong> inside a seamless, distraction-free studio.
+        </p>
+        <div class="hero-badges">
+          <span class="hero-tag">Turnitin + QuillBot 4-Way Forensic Rubric</span>
+          <span class="hero-tag">My Voice DNA Cloning</span>
+          <span class="hero-tag">Zero-Shuffle Meaning-Locked Humanizer</span>
+          <span class="hero-tag">Cloudflare Zero-Key Ready</span>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img id="heroArtImg" class="hero-art-img" src="../assets/hero-art.png" alt="VETRINIZER 3D Crimson & Gold Studio Emblem" />
+        <div id="heroArtFallback" class="hero-art-fallback" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- TAB 1: AI DETECTOR -->
+    <section id="tab-detector" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Document Input</span>
+            <div class="toolbar-group">
+              <button class="btn small" id="loadSampleBtn">Load AI Sample</button>
+              <label class="btn small" style="cursor:pointer;">
+                Import .txt/.md
+                <input type="file" id="fileUpload" accept=".txt,.md" hidden />
+              </label>
+              <button class="btn small" id="clearInputBtn">Clear</button>
+            </div>
+          </div>
+
+          <textarea id="detectorInput" placeholder="Paste your essay, report, or paragraph here. VETRINIZER runs chunked online Gemini forensic detection (no inaccurate offline fallback)..."></textarea>
+
+          <div class="progress-wrap" id="scanProgressWrap">
+            <div class="progress-head">
+              <span id="scanProgressText">Scanning chunk 1 of 1...</span>
+              <button class="btn small danger" id="cancelScanBtn">Cancel</button>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="scanProgressBar"></div></div>
+          </div>
+
+          <div class="toolbar">
+            <div class="stats-row">
+              <span id="detWords">0 words</span>
+              <span id="detSentences">0 sentences</span>
+              <span id="draftSavedNote" style="color:var(--emerald);display:none;">Draft auto-saved</span>
+            </div>
+            <div class="toolbar-group">
+              <select id="detectorLens" title="Forensic detection rubric" style="width:auto;padding:7px 12px;font-size:0.78rem;border-radius:999px;">
+                <option value="dual">Dual Lens (Turnitin + QuillBot)</option>
+                <option value="turnitin">Turnitin-Style Strict Academic</option>
+                <option value="quillbot">QuillBot-Style 4-Category</option>
+              </select>
+              <button class="btn primary" id="scanBtn">Online Forensic Scan</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">VETRINIZER Forensic Report</span>
+            <div class="toolbar-group">
+              <select id="filterSelect" style="width:auto;padding:6px 12px;font-size:0.77rem;border-radius:999px;">
+                <option value="all">Show All (4-Way)</option>
+                <option value="ai">AI-Generated Only</option>
+                <option value="ai_paraphrased">AI + Paraphrased</option>
+                <option value="human_refined">Human + AI-Refined</option>
+                <option value="human">Human-Written</option>
+              </select>
+              <button class="btn small" id="sendToHumanizerBtn">Send to Humanizer →</button>
+            </div>
+          </div>
+
+          <div class="score-hero">
+            <div class="score-circle" id="scoreCircle" style="--pct:0">
+              <span id="scoreText">0%</span>
+            </div>
+            <div>
+              <div id="verdictLabel" style="font-weight:800;font-size:1.06rem;color:var(--red-dark);">Ready to Scan</div>
+              <div id="verdictSub" class="small-note">Strict online Gemini neural analysis with chunking &amp; automatic model failover.</div>
+            </div>
+          </div>
+
+          <div id="categoryBreakdown" class="cat-breakdown">
+            <div class="cat-bar-track">
+              <div class="cat-seg ai" id="barAi" style="width:0%"></div>
+              <div class="cat-seg ai_paraphrased" id="barAiPara" style="width:0%"></div>
+              <div class="cat-seg human_refined" id="barHumRef" style="width:0%"></div>
+              <div class="cat-seg human" id="barHum" style="width:100%"></div>
+            </div>
+            <div class="cat-pills">
+              <div class="cat-pill-item"><span><i class="dot" style="background:#c81e3a"></i>AI-Generated</span><span id="pctAi">0%</span></div>
+              <div class="cat-pill-item"><span><i class="dot" style="background:#ea580c"></i>AI + Paraphrased</span><span id="pctAiPara">0%</span></div>
+              <div class="cat-pill-item"><span><i class="dot" style="background:#e0a72e"></i>Human + AI-Refined</span><span id="pctHumRef">0%</span></div>
+              <div class="cat-pill-item"><span><i class="dot" style="background:#0f766e"></i>Human-Written</span><span id="pctHum">0%</span></div>
+            </div>
+          </div>
+
+          <div id="voiceMatchBanner" class="voice-match-banner"></div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">Burstiness (Sent. SD)</div>
+              <div class="metric-val" id="mBurstiness">—</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Lexical Diversity</div>
+              <div class="metric-val" id="mLexical">—</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">AI Cliché Hits</div>
+              <div class="metric-val" id="mMarkers">—</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Starter Variety</div>
+              <div class="metric-val" id="mStarters">—</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Phrase Repetition</div>
+              <div class="metric-val" id="mRepeat">—</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Avg. Sent. Length</div>
+              <div class="metric-val" id="mAvgLen">—</div>
+            </div>
+          </div>
+
+          <div class="legend">
+            <span><i class="dot" style="background:#c81e3a"></i>AI-Generated</span>
+            <span><i class="dot" style="background:#ea580c"></i>AI + Paraphrased</span>
+            <span><i class="dot" style="background:#e0a72e"></i>Human + AI-Refined</span>
+            <span><i class="dot" style="background:#0f766e"></i>Human-Written</span>
+          </div>
+
+          <div class="highlight-box" id="highlightedOutput">
+            <span class="small-note">Click any highlighted sentence after scanning to inspect its forensic cue or humanize that single sentence in place.</span>
+          </div>
+
+          <div class="inspector" id="sentenceInspector"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HUMANIZER -->
+    <section id="tab-humanizer" class="tab-panel">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="toolbar">
+          <div>
+            <div class="card-title" style="margin-bottom:7px;">VETRINIZER Humanizer Mode</div>
+            <div class="mode-bar" id="modeBar">
+              <button class="mode-chip voice-special active" data-mode="My Voice">★ My Voice</button>
+              <button class="mode-chip" data-mode="Natural">Natural</button>
+              <button class="mode-chip" data-mode="Academic">Academic</button>
+              <button class="mode-chip" data-mode="Fluency">Fluency</button>
+              <button class="mode-chip" data-mode="Formal">Formal</button>
+              <button class="mode-chip" data-mode="Simple">Simple</button>
+              <button class="mode-chip" data-mode="Creative">Creative</button>
+              <button class="mode-chip" data-mode="Concise">Concise</button>
+              <button class="mode-chip" data-mode="Expand">Expand</button>
+            </div>
+          </div>
+          <div style="min-width:230px;">
+            <div class="card-title" style="margin-bottom:6px;">Polish Strength: <span id="intensityLabel" style="color:var(--accent-gold);">Natural Flow (2/4)</span></div>
+            <input type="range" id="intensitySlider" min="1" max="4" value="2" style="width:100%;" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap:12px;">
+          <div>
+            <label class="small-note" for="freezeInput">Freeze Words (press Enter or comma to keep exact terms unchanged):</label>
+            <input type="text" id="freezeInput" placeholder="e.g., IFRS, Bloomberg, EBITDA, Birmingham" style="margin-top:5px;" />
+            <div class="chip-wrap" id="freezeChips"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;justify-content:center;gap:9px;">
+            <div class="toggle-row">
+              <label><input type="checkbox" id="meaningLockToggle" checked /> <strong>Strict Meaning &amp; Order Lock</strong> (no shuffling)</label>
+              <label><input type="checkbox" id="blendVoiceToggle" checked /> Blend active My Voice DNA</label>
+              <label><input type="checkbox" id="lockFactsToggle" checked /> Auto-lock numbers, dates &amp; citations</label>
+              <label><input type="checkbox" id="twoPassToggle" /> 2-Pass Fidelity &amp; Polish</label>
+              <label><input type="checkbox" id="showDiffToggle" checked /> Highlight changes</label>
+            </div>
+            <div class="small-note" id="activeVoiceHint">No voice sample saved yet — add one in the <strong>My Voice</strong> tab so rewrites mirror your own style.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Original Draft</span>
+            <div class="toolbar-group">
+              <span class="small-note" id="humInWords">0 words</span>
+              <button class="btn small" id="undoHumBtn" disabled title="Restore previous humanized version">Undo</button>
+            </div>
+          </div>
+          <textarea id="humanizerInput" placeholder="Paste text you want to rewrite into authentic human cadence matching your own writing voice..."></textarea>
+
+          <div class="progress-wrap" id="humProgressWrap">
+            <div class="progress-head">
+              <span id="humProgressText">Humanizing chunk 1 of 1...</span>
+              <button class="btn small danger" id="cancelHumBtn">Cancel</button>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="humProgressBar"></div></div>
+          </div>
+
+          <div class="toolbar">
+            <span class="small-note">Click any rewritten sentence on the right for 3 instant QuillBot-style alternatives.</span>
+            <button class="btn primary" id="humanizeBtn">Humanize Online</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Humanized Output</span>
+            <div class="toolbar-group">
+              <button class="btn small" id="copyHumanizedBtn">Copy</button>
+              <button class="btn small" id="rescanBtn">Re-Scan &amp; Compare</button>
+            </div>
+          </div>
+          <div id="fidelityBanner" class="fidelity-banner"></div>
+          <div class="highlight-box" id="humanizedOutput" style="min-height:268px;max-height:420px;">
+            <span class="small-note">Your online Gemini rewrite will appear here. Strict Meaning &amp; Order Lock keeps every idea in place without shuffling words.</span>
+          </div>
+
+          <div class="alt-panel" id="altPanel">
+            <div class="card-header">
+              <span class="card-title" style="font-size:0.86rem;">Sentence Rephrase Alternatives</span>
+              <button class="btn small" id="closeAltBtn">✕</button>
+            </div>
+            <div id="altList" style="display:flex;flex-direction:column;gap:7px;"></div>
+          </div>
+
+          <div class="stats-row">
+            <span id="humOutWords">0 words</span>
+            <span id="humEngineNote"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MY VOICE -->
+    <section id="tab-voice" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Train Your Personal Writing Voice</span>
+            <span class="small-note" id="voiceWordCount">0 words (100–250 recommended)</span>
+          </div>
+          <p class="small-note">
+            Write or paste 1–2 genuine paragraphs that <strong>you</strong> wrote (an essay intro, email, or note).
+            VETRINIZER extracts your <strong>Voice DNA</strong> (sentence length, burstiness, contractions, vocabulary) and feeds it into Gemini so humanized text sounds unmistakably like you.
+          </p>
+          <div>
+            <label class="small-note" for="voiceProfileName">Voice Profile Name</label>
+            <input type="text" id="voiceProfileName" placeholder="e.g., My Academic Voice or My Everyday Voice" style="margin-top:5px;" />
+          </div>
+          <textarea id="voiceSampleInput" style="min-height:210px;" placeholder="Write or paste a paragraph in your natural voice here..."></textarea>
+          <div class="toolbar">
+            <button class="btn small" id="newVoiceBtn">+ New Profile</button>
+            <button class="btn primary" id="saveVoiceBtn">Save &amp; Activate Voice</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Extracted Voice DNA</span>
+            <span class="small-note" id="activeVoiceBadge">No profile active</span>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">Avg. Sentence Length</div>
+              <div class="metric-val" id="vAvgLen">—</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Natural Burstiness</div>
+              <div class="metric-val" id="vBurst">—</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Contraction Style</div>
+              <div class="metric-val" id="vContractions">—</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Vocabulary Richness</div>
+              <div class="metric-val" id="vLexical">—</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Avg. Word Length</div>
+              <div class="metric-val" id="vWordLen">—</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Punctuation Habit</div>
+              <div class="metric-val" id="vPunct">—</div>
+            </div>
+          </div>
+
+          <div class="card-title" style="margin-top:4px;font-size:0.88rem;">Saved Voice Profiles</div>
+          <div id="voiceProfileList" style="display:flex;flex-direction:column;gap:9px;max-height:245px;overflow-y:auto;">
+            <span class="small-note">No saved voice profiles yet.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: COMPARE -->
+    <section id="tab-compare" class="tab-panel">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">
+          <span class="card-title">Before vs. After Impact</span>
+          <span class="small-note" id="compareStatus">Run an online scan, humanize, and click "Re-Scan &amp; Compare" to populate.</span>
+        </div>
+        <div class="metrics-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
+          <div class="metric-box">
+            <div class="metric-label">Original AI Score</div>
+            <div class="metric-val" id="cmpBeforeScore">—</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Humanized AI Score</div>
+            <div class="metric-val" id="cmpAfterScore">—</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Score Change</div>
+            <div class="metric-val" id="cmpDelta">—</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Burstiness Shift</div>
+            <div class="metric-val" id="cmpBurstDelta">—</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Lexical Shift</div>
+            <div class="metric-val" id="cmpLexDelta">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Before (Original)</div>
+          <div class="highlight-box" id="cmpBeforeBox">—</div>
+        </div>
+        <div class="card">
+          <div class="card-title">After (Humanized)</div>
+          <div class="highlight-box" id="cmpAfterBox">—</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CONNECTION SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="card-header">
+        <span class="card-title">VETRINIZER Online Connection Settings</span>
+        <button class="btn small" id="closeSettingsBtn">✕</button>
+      </div>
+      <p class="small-note">
+        VETRINIZER operates <strong>online only</strong> so every scan and rewrite uses real Gemini neural models (inaccurate offline mode is permanently removed).
+        Connect via a <strong>Cloudflare Worker Proxy</strong> (no user API key needed) or your own <strong>Gemini API Key</strong>.
+      </p>
+
+      <div class="conn-tabs">
+        <button type="button" class="conn-tab active" data-conn="apikey">Personal Gemini API Key</button>
+        <button type="button" class="conn-tab" data-conn="proxy">Cloudflare Proxy (No Key)</button>
+      </div>
+
+      <div id="connApiKeyBox">
+        <label class="small-note" for="apiKeyInput">Gemini API Key (Google AI Studio)</label>
+        <input type="password" id="apiKeyInput" placeholder="AIza..." style="margin-top:5px;" />
+      </div>
+
+      <div id="connProxyBox" style="display:none;">
+        <label class="small-note" for="proxyUrlInput">Cloudflare Worker Proxy URL</label>
+        <input type="url" id="proxyUrlInput" placeholder="https://vetri-studio.kongkinh193.workers.dev/api" style="margin-top:5px;" />
+        <p class="small-note" style="margin-top:5px;">Keeps your Gemini API key hidden on Cloudflare so anyone using your PC/Android app needs zero API key setup.</p>
+      </div>
+
+      <div>
+        <label class="small-note" for="modelSelect">Primary Gemini Model</label>
+        <select id="modelSelect" style="margin-top:5px;">
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fastest &amp; High Quota)</option>
+          <option value="gemini-3.8-flash">gemini-3.8-flash (Strong Accuracy &amp; Rewriting)</option>
+          <option value="gemini-4-hydrogen">gemini-4-hydrogen (Gemini 4 Balanced Default)</option>
+          <option value="gemini-4-neon">gemini-4-neon (Highest Reasoning Precision)</option>
+        </select>
+      </div>
+
+      <div class="toggle-row">
+        <label><input type="checkbox" id="autoFailoverToggle" checked /> Auto-failover to backup Gemini models if rate-limited</label>
+      </div>
+
+      <div id="testStatus" class="test-status"></div>
+
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <button class="btn small" id="clearCredsBtn">Clear Saved</button>
+          <button class="btn small" id="testKeyBtn">Test Connection</button>
+        </div>
+        <button class="btn primary" id="saveSettingsBtn">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="status-toast" id="toast"></div>
+
+<script>
+    // OPTIONAL: After deploying cloudflare-worker.js, paste your worker URL below
+    // so every PC & Android user connects automatically with zero API key setup:
+    const DEFAULT_PROXY_URL = 'https://vetri-studio.kongkinh193.workers.dev/api';
+
+    // --- CONFIG & STATE ---
+    const VALID_MODELS = [
+      'gemini-3.5-flash-lite',
+      'gemini-3.8-flash',
+      'gemini-4-hydrogen',
+      'gemini-4-neon'
+    ];
+    const FAILOVER_ORDER = [
+      'gemini-3.5-flash-lite',
+      'gemini-3.8-flash',
+      'gemini-4-hydrogen'
+    ];
+
+    // Migrate any earlier saved keys smoothly
+    const storedKey = localStorage.getItem('vetrinizer_api_key') ?? localStorage.getItem('vetri_gemini_key') ?? '';
+    const storedModelRaw = localStorage.getItem('vetrinizer_model') ?? localStorage.getItem('vetri_gemini_model') ?? '';
+    const initModel = VALID_MODELS.includes(storedModelRaw) ? storedModelRaw : 'gemini-3.5-flash-lite';
+    const storedProxy = localStorage.getItem('vetrinizer_proxy_url') || DEFAULT_PROXY_URL;
+    const storedConnMode = localStorage.getItem('vetrinizer_conn_mode') || (storedKey ? 'apikey' : (storedProxy ? 'proxy' : 'apikey'));
+
+    const state = {
+      mode: 'My Voice',
+      intensity: 2,
+      freezeWords: JSON.parse(localStorage.getItem('vetrinizer_freeze') || localStorage.getItem('vetri_freeze_words') || '[]'),
+      voiceProfiles: JSON.parse(localStorage.getItem('vetrinizer_voices') || '[]'),
+      activeVoiceId: localStorage.getItem('vetrinizer_active_voice') || '',
+      lastBefore: null,
+      lastAfter: null,
+      lastHumanizedPlain: '',
+      humHistory: [],
+      activeScanAbort: null,
+      activeHumAbort: null,
+      selectedHumSentIdx: -1,
+      connMode: storedConnMode,
+      apiKey: storedKey,
+      proxyUrl: storedProxy,
+      model: initModel,
+      autoFailover: localStorage.getItem('vetrinizer_failover') !== 'false'
+    };
+
+    const AI_MARKERS = [
+      'delve into', 'delving into', 'tapestry', 'in today\'s rapidly evolving', 'rapidly evolving',
+      'testament to', 'pivotal role', 'plays a crucial role', 'underscore the importance',
+      'underscores the', 'foster innovation', 'fostering', 'comprehensive framework',
+      'multifaceted', 'realm of', 'moreover', 'furthermore', 'it is worth noting',
+      'it is important to note', 'in conclusion', 'seamlessly', 'transformative potential',
+      'landscape of', 'navigate the complexities', 'holistic approach', 'leveraging',
+      'paramount', 'notably', 'consequently', 'additionally', 'in addition',
+      'serves as a', 'robust', 'ever-evolving', 'intricate', 'embark on', 'poised to',
+      'cutting-edge', 'game-changer', 'shed light on', 'pave the way', 'myriad of'
+    ];
+
+    const SAMPLE_AI_TEXT = `Artificial intelligence is rapidly reshaping modern financial analysis by enabling institutions to process vast datasets with remarkable speed and precision. Moreover, through machine learning algorithms, analysts can delve into emerging market trends, automate routine risk assessments, and refine portfolio allocation strategies. Furthermore, the integration of these technologies plays a pivotal role in navigating the complexities of global capital markets. However, it is important to note that this transformative potential also introduces multifaceted challenges regarding algorithmic transparency and regulatory compliance. In conclusion, organizations that seamlessly adopt a holistic approach will achieve sustainable long-term value.`;
+
+    // --- DOM & UTILITY HELPERS ---
+    const $ = id => document.getElementById(id);
+
+    function showToast(msg, duration = 3600) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), duration);
+    }
+
+    function debounce(fn, ms = 200) {
+      let timer;
+      return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), ms);
+      };
+    }
+
+    function sleep(ms, signal) {
+      return new Promise((resolve, reject) => {
+        const id = setTimeout(resolve, ms);
+        if (signal) {
+          signal.addEventListener('abort', () => {
+            clearTimeout(id);
+            reject(new DOMException('Cancelled', 'AbortError'));
+          }, { once: true });
+        }
+      });
+    }
+
+    function hasValidConnectionConfig() {
+      if (state.connMode === 'proxy') return Boolean(state.proxyUrl.trim());
+      return Boolean(state.apiKey.trim());
+    }
+
+    function updateConnectionUI() {
+      const badge = $('engineBadge');
+      const banner = $('offlineBanner');
+      const online = navigator.onLine;
+      const configured = hasValidConnectionConfig();
+
+      badge.classList.remove('ready', 'blocked');
+
+      if (!online) {
+        banner.classList.add('show');
+        badge.classList.add('blocked');
+        badge.innerHTML = '<i class="net-dot"></i><span>No Internet (Required)</span>';
+      } else {
+        banner.classList.remove('show');
+        if (configured) {
+          badge.classList.add('ready');
+          const tag = state.connMode === 'proxy' ? `Cloud Proxy • ${state.model}` : `Online • ${state.model}`;
+          badge.innerHTML = `<i class="net-dot"></i><span>${escapeHtml(tag)}</span>`;
+        } else {
+          badge.classList.add('blocked');
+          badge.innerHTML = '<i class="net-dot"></i><span>Connect API / Proxy</span>';
+        }
+      }
+
+      // Disable AI actions strictly when offline
+      if (!state.activeScanAbort) $('scanBtn').disabled = !online;
+      if (!state.activeHumAbort) $('humanizeBtn').disabled = !online;
+    }
+
+    function ensureOnlineAndConfigured() {
+      if (!navigator.onLine) {
+        showToast('Internet connection required — offline mode is disabled for accuracy.');
+        return false;
+      }
+      if (!hasValidConnectionConfig()) {
+        showToast('Connect a Cloudflare Proxy URL or Gemini API key to run online AI.');
+        openSettingsModal();
+        return false;
+      }
+      return true;
+    }
+
+    function splitSentences(text) {
+      return text
+        .replace(/\r\n/g, '\n')
+        .trim()
+        .split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])|(?<=[.!?])\n+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function chunkBySentences(text, maxWords = 320) {
+      const sentences = splitSentences(text);
+      if (!sentences.length) return [];
+      const chunks = [];
+      let current = [];
+      let words = 0;
+
+      for (const s of sentences) {
+        const w = countWords(s);
+        if (current.length && words + w > maxWords) {
+          chunks.push(current.join(' '));
+          current = [s];
+          words = w;
+        } else {
+          current.push(s);
+          words += w;
+        }
+      }
+      if (current.length) chunks.push(current.join(' '));
+      return chunks;
+    }
+
+    function countWords(text) {
+      const m = text.trim().match(/\b[\w'-]+\b/g);
+      return m ? m.length : 0;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    // --- DIAGNOSTIC METRICS & VOICE DNA EXTRACTOR (SUPPORTING STATS ONLY) ---
+    function computeTextStats(text) {
+      const sentences = splitSentences(text);
+      const words = (text.toLowerCase().match(/\b[a-z']+\b/g) || []);
+      const totalWords = Math.max(1, words.length);
+
+      const lengths = sentences.map(s => countWords(s));
+      const avgLen = lengths.length ? lengths.reduce((a, b) => a + b, 0) / lengths.length : 0;
+      const variance = lengths.length > 1
+        ? lengths.reduce((acc, l) => acc + Math.pow(l - avgLen, 2), 0) / lengths.length
+        : 0;
+      const burstiness = Math.sqrt(variance);
+
+      const uniqueWords = new Set(words).size;
+      let lexicalDiv = uniqueWords / totalWords;
+      if (words.length > 100) {
+        let sumTtr = 0, windows = 0;
+        for (let i = 0; i <= words.length - 80; i += 40) {
+          const slice = words.slice(i, i + 80);
+          sumTtr += new Set(slice).size / slice.length;
+          windows++;
+        }
+        lexicalDiv = sumTtr / Math.max(1, windows);
+      }
+
+      const starters = sentences.map(s => (s.toLowerCase().match(/^[a-z']+/) || [''])[0]).filter(Boolean);
+      const starterVariety = starters.length ? (new Set(starters).size / starters.length) * 100 : 100;
+
+      const trigrams = new Map();
+      let repeatedTrigrams = 0;
+      for (let i = 0; i < words.length - 2; i++) {
+        const tri = words[i] + ' ' + words[i + 1] + ' ' + words[i + 2];
+        const count = (trigrams.get(tri) || 0) + 1;
+        trigrams.set(tri, count);
+        if (count === 2) repeatedTrigrams++;
+      }
+      const repeatRate = words.length >= 15 ? (repeatedTrigrams / Math.max(1, words.length / 20)) * 10 : 0;
+
+      let markerHits = 0;
+      const lowerText = text.toLowerCase();
+      AI_MARKERS.forEach(m => {
+        const regex = new RegExp('\\b' + m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'g');
+        const matches = lowerText.match(regex);
+        if (matches) markerHits += matches.length;
+      });
+
+      const contractions = (text.match(/\b[a-z]+'(?:t|s|re|ve|ll|d|m)\b/gi) || []).length;
+      const contractionRate = (contractions / totalWords) * 100;
+      const contractionLabel = contractionRate >= 2.2 ? 'Frequent' : (contractionRate >= 0.6 ? 'Occasional' : 'Formal / Rare');
+
+      const avgWordLen = words.reduce((a, w) => a + w.length, 0) / totalWords;
+      const hasDashes = /—|--|\s-\s/.test(text);
+      const hasSemicolons = /;/.test(text);
+      const hasQuestions = /\?/.test(text);
+      const punctTraits = [];
+      if (hasDashes) punctTraits.push('dashes');
+      if (hasSemicolons) punctTraits.push('semicolons');
+      if (hasQuestions) punctTraits.push('questions');
+      const punctSummary = punctTraits.length ? punctTraits.join(', ') : 'clean commas & periods';
+
+      return {
+        avgLen: Number(avgLen.toFixed(1)),
+        burstiness: Number(burstiness.toFixed(1)),
+        lexicalDiv: Number((lexicalDiv * 100).toFixed(1)),
+        starterVariety: Math.round(starterVariety),
+        repeatRate: Number(Math.min(100, repeatRate).toFixed(1)),
+        markerHits,
+        contractionLabel,
+        avgWordLen: Number(avgWordLen.toFixed(1)),
+        punctSummary
+      };
+    }
+
+    function getActiveVoiceProfile() {
+      return state.voiceProfiles.find(v => v.id === state.activeVoiceId) || null;
+    }
+
+    function updateVoiceHintUI() {
+      const active = getActiveVoiceProfile();
+      const hint = $('activeVoiceHint');
+      const badge = $('activeVoiceBadge');
+      if (active) {
+        hint.innerHTML = `Active Voice: <strong style="color:var(--accent-gold);">${escapeHtml(active.name)}</strong> (avg ${active.dna.avgLen} w/sent, burstiness ${active.dna.burstiness}, contractions: ${escapeHtml(active.dna.contractionLabel)}).`;
+        badge.textContent = `Active: ${active.name}`;
+      } else {
+        hint.innerHTML = 'No voice sample saved yet — add one in the <strong>My Voice</strong> tab so rewrites mirror your own writing style.';
+        badge.textContent = 'No profile active';
+      }
+    }
+
+    function renderVoiceDnaStats(dna) {
+      $('vAvgLen').textContent = dna ? `${dna.avgLen} w` : '—';
+      $('vBurst').textContent = dna ? dna.burstiness : '—';
+      $('vContractions').textContent = dna ? dna.contractionLabel : '—';
+      $('vLexical').textContent = dna ? `${dna.lexicalDiv}%` : '—';
+      $('vWordLen').textContent = dna ? `${dna.avgWordLen} ch` : '—';
+      $('vPunct').textContent = dna ? dna.punctSummary : '—';
+    }
+
+    function renderVoiceProfileList() {
+      const list = $('voiceProfileList');
+      list.innerHTML = '';
+      if (!state.voiceProfiles.length) {
+        list.innerHTML = '<span class="small-note">No saved voice profiles yet. Paste a paragraph on the left and click Save.</span>';
+        renderVoiceDnaStats(null);
+        updateVoiceHintUI();
+        return;
+      }
+
+      const active = getActiveVoiceProfile();
+      renderVoiceDnaStats(active ? active.dna : state.voiceProfiles[0].dna);
+      updateVoiceHintUI();
+
+      state.voiceProfiles.forEach(prof => {
+        const card = document.createElement('div');
+        card.className = 'profile-card' + (prof.id === state.activeVoiceId ? ' active' : '');
+        card.innerHTML = `
+          <div class="toolbar">
+            <strong style="color:var(--accent-crimson);font-size:0.88rem;">${prof.id === state.activeVoiceId ? '★ ' : ''}${escapeHtml(prof.name)}</strong>
+            <div class="toolbar-group">
+              <button class="btn small" data-action="activate">${prof.id === state.activeVoiceId ? 'Active' : 'Use'}</button>
+              <button class="btn small danger" data-action="delete">Delete</button>
+            </div>
+          </div>
+          <div class="small-note">${escapeHtml(prof.sample.slice(0, 120))}${prof.sample.length > 120 ? '...' : ''}</div>
+          <div class="small-note" style="color:var(--muted);">Avg ${prof.dna.avgLen} w/sent • Burstiness ${prof.dna.burstiness} • Contractions: ${escapeHtml(prof.dna.contractionLabel)}</div>
+        `;
+        card.addEventListener('click', e => {
+          const action = e.target.dataset?.action;
+          if (action === 'delete') {
+            state.voiceProfiles = state.voiceProfiles.filter(v => v.id !== prof.id);
+            if (state.activeVoiceId === prof.id) {
+              state.activeVoiceId = state.voiceProfiles[0]?.id || '';
+            }
+            persistVoices();
+            renderVoiceProfileList();
+            showToast('Voice profile deleted');
+            return;
+          }
+          state.activeVoiceId = prof.id;
+          $('voiceProfileName').value = prof.name;
+          $('voiceSampleInput').value = prof.sample;
+          $('voiceWordCount').textContent = `${countWords(prof.sample)} words (100–250 recommended)`;
+          persistVoices();
+          renderVoiceProfileList();
+          showToast(`Activated "${prof.name}"`);
+        });
+        list.appendChild(card);
+      });
+    }
+
+    function persistVoices() {
+      localStorage.setItem('vetrinizer_voices', JSON.stringify(state.voiceProfiles));
+      localStorage.setItem('vetrinizer_active_voice', state.activeVoiceId);
+    }
+
+    // --- ONLINE-ONLY RESILIENT GEMINI CLIENT (SUPPORTS CLOUDFLARE PROXY OR API KEY) ---
+    async function callSingleGemini(prompt, { jsonMode = false, connMode, apiKey, proxyUrl, model, signal, temperature }) {
+      const timeoutCtrl = new AbortController();
+      const timeoutId = setTimeout(() => timeoutCtrl.abort(), 28000);
+
+      const onOuterAbort = () => timeoutCtrl.abort();
+      if (signal) {
+        if (signal.aborted) {
+          clearTimeout(timeoutId);
+          throw new DOMException('Cancelled', 'AbortError');
+        }
+        signal.addEventListener('abort', onOuterAbort, { once: true });
+      }
+
+      try {
+        const generationConfig = jsonMode
+          ? { temperature: temperature ?? 0.12, responseMimeType: 'application/json' }
+          : { temperature: temperature ?? 0.78 };
+
+        let url;
+        let headers = { 'Content-Type': 'application/json' };
+        let bodyObj;
+
+        if (connMode === 'proxy') {
+          url = proxyUrl.trim().replace(/\/+$/, '');
+          bodyObj = { model, prompt, generationConfig };
+        } else {
+          url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+          headers['x-goog-api-key'] = apiKey;
+          bodyObj = {
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig
+          };
+        }
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(bodyObj),
+          signal: timeoutCtrl.signal
+        });
+
+        if (!res.ok) {
+          let detail = '';
+          try {
+            const errJson = await res.json();
+            detail = errJson.error?.message || errJson.error || JSON.stringify(errJson);
+          } catch {
+            detail = await res.text();
+          }
+          const err = new Error(`API ${res.status}: ${String(detail).slice(0, 150)}`);
+          err.status = res.status;
+          throw err;
+        }
+
+        const data = await res.json();
+        const text = data.text || data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (!text) throw new Error('Empty neural response from Gemini');
+        return text;
+      } catch (err) {
+        if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
+        if (err.name === 'AbortError') {
+          const tErr = new Error('Request timed out (28s)');
+          tErr.retryable = true;
+          throw tErr;
+        }
+        throw err;
+      } finally {
+        clearTimeout(timeoutId);
+        if (signal) signal.removeEventListener('abort', onOuterAbort);
+      }
+    }
+
+    async function callGeminiOnline(prompt, opts = {}) {
+      const connMode = opts.connMode ?? state.connMode;
+      const apiKey = (opts.apiKey ?? state.apiKey).trim();
+      const proxyUrl = (opts.proxyUrl ?? state.proxyUrl).trim();
+      const primary = opts.model ?? state.model;
+      const allowFailover = opts.allowFailover ?? state.autoFailover;
+      const signal = opts.signal;
+
+      if (!navigator.onLine) {
+        throw new Error('Internet connection required — offline mode is disabled.');
+      }
+      if (connMode === 'proxy' && !proxyUrl) {
+        throw new Error('Cloudflare Proxy URL is not configured.');
+      }
+      if (connMode !== 'proxy' && !apiKey) {
+        throw new Error('Gemini API key is not configured.');
+      }
+
+      const candidates = [primary];
+      if (allowFailover) {
+        for (const m of FAILOVER_ORDER) {
+          if (!candidates.includes(m)) candidates.push(m);
+        }
+      }
+
+      let lastErr = null;
+      for (const model of candidates) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const text = await callSingleGemini(prompt, {
+              jsonMode: opts.jsonMode,
+              temperature: opts.temperature,
+              connMode,
+              apiKey,
+              proxyUrl,
+              model,
+              signal
+            });
+            return { text, modelUsed: model };
+          } catch (err) {
+            if (err.name === 'AbortError') throw err;
+            lastErr = err;
+            if (err.status === 401 || err.status === 403) throw err;
+            const transient = err.retryable || err.status === 429 || err.status === 500 || err.status === 503;
+            if (transient && attempt === 0) {
+              await sleep(1100, signal);
+              continue;
+            }
+            break;
+          }
+        }
+      }
+      throw lastErr || new Error('Online Gemini request failed across all models.');
+    }
+
+    function parseJsonSafe(raw) {
+      const cleaned = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
+      return JSON.parse(cleaned);
+    }
+
+    // --- STRICT ONLINE 4-CATEGORY FORENSIC AI DETECTOR (TURNITIN + QUILLBOT RUBRIC) ---
+    const LENS_INSTRUCTIONS = {
+      dual: 'Apply a combined Turnitin + QuillBot forensic rubric: evaluate segment-level predictability, uniform academic transitions, thesaurus-spun AI paraphrasing footprints, and light grammar-polish edits.',
+      turnitin: 'Apply a Turnitin-style strict academic rubric: prioritize detecting pure AI-generated segments and AI-generated text disguised by automated paraphrasers/spinners, checking paragraph-wide rhythm consistency and formulaic structure.',
+      quillbot: 'Apply a QuillBot-style 4-way precision rubric: clearly separate AI-generated prose, AI-generated & AI-paraphrased prose, Human-written & AI-refined prose (e.g. grammar/flow polish), and purely Human-written prose.'
+    };
+
+    function normalizeCategoryLabel(rawLabel, score) {
+      const l = String(rawLabel || '').toLowerCase().trim();
+      if (l === 'ai' || l === 'ai_generated') return 'ai';
+      if (l === 'ai_paraphrased' || l === 'paraphrased' || l === 'ai_spun') return 'ai_paraphrased';
+      if (l === 'human_refined' || l === 'ai_refined' || l === 'refined') return 'human_refined';
+      if (l === 'human' || l === 'human_written') return 'human';
+      if (score >= 72) return 'ai';
+      if (score >= 50) return 'ai_paraphrased';
+      if (score >= 30) return 'human_refined';
+      return 'human';
+    }
+
+    async function runOnlineDetection(text, { signal, onProgress } = {}) {
+      const stats = computeTextStats(text);
+      const chunks = chunkBySentences(text, 320);
+      if (!chunks.length) throw new Error('Enter at least one complete sentence.');
+
+      const lens = $('detectorLens')?.value || 'dual';
+      const lensGuide = LENS_INSTRUCTIONS[lens] || LENS_INSTRUCTIONS.dual;
+
+      const activeVoice = getActiveVoiceProfile();
+      const voiceCompareNote = activeVoice
+        ? `\nReference Author Voice DNA (compare against this): avg sentence length ${activeVoice.dna.avgLen} words, burstiness ${activeVoice.dna.burstiness}, contractions: ${activeVoice.dna.contractionLabel}.`
+        : '';
+
+      const allSentences = [];
+      let totalWordsScored = 0;
+      const catWords = { ai: 0, ai_paraphrased: 0, human_refined: 0, human: 0 };
+      let weightedAiSum = 0;
+      const usedModels = new Set();
+
+      for (let i = 0; i < chunks.length; i++) {
+        if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
+        if (onProgress) onProgress(i + 1, chunks.length, `Online forensic scan (${lens.toUpperCase()}): chunk ${i + 1} of ${chunks.length}...`);
+
+        const chunk = chunks[i];
+        const prompt = `You are a forensic linguistic AI detector modeled on Turnitin AI Writing Detection and QuillBot's 4-way AI Detector.
+${lensGuide}
+
+Analyze EVERY sentence in its surrounding paragraph context on:
+1. Token predictability / low-perplexity LLM phrasing and overly balanced clause rhythm
+2. Generic transitions and abstract filler typical of AI writers
+3. AI-paraphraser / spinner footprints (synonym swaps sitting on top of an LLM skeleton — Turnitin's "AI-paraphrased" signal)
+4. Light AI refinement of genuine human ideas (QuillBot's "Human-written & AI-refined" signal)${voiceCompareNote}
+
+Classify EVERY sentence strictly into one of 4 labels:
+- "ai" (score 72-98): AI-generated only (strong raw LLM signature)
+- "ai_paraphrased" (score 50-71): AI-generated & AI-paraphrased (LLM draft run through a spinner/paraphraser)
+- "human_refined" (score 28-49): Human-written & AI-refined (authentic human core with light AI polish)
+- "human" (score 4-27): Human-written (authentic, specific, natural human cadence)
+
+Return ONLY valid JSON:
+{
+  "chunk_ai_percent": number (0-100),
+  "sentences": [
+    { "text": "exact original sentence", "label": "ai" | "ai_paraphrased" | "human_refined" | "human", "score": number (0-100), "reason": "concise forensic reason (max 15 words)" }
+  ]
+}
+
+PASSAGE:
+${chunk}`;
+
+        const { text: raw, modelUsed } = await callGeminiOnline(prompt, {
+          jsonMode: true,
+          temperature: 0.1,
+          signal
+        });
+        const parsed = parseJsonSafe(raw);
+        if (typeof parsed.chunk_ai_percent !== 'number' || !Array.isArray(parsed.sentences) || !parsed.sentences.length) {
+          throw new Error(`Invalid neural response format on chunk ${i + 1}. Please retry.`);
+        }
+
+        usedModels.add(modelUsed);
+        parsed.sentences.forEach(s => {
+          const score = Math.max(0, Math.min(100, Math.round(s.score ?? 50)));
+          const label = normalizeCategoryLabel(s.label, score);
+          const w = Math.max(1, countWords(s.text || ''));
+          catWords[label] += w;
+          totalWordsScored += w;
+          weightedAiSum += score * w;
+          allSentences.push({
+            text: s.text,
+            label,
+            score,
+            reason: s.reason || 'Neural forensic assessment'
+          });
+        });
+      }
+
+      const denom = Math.max(1, totalWordsScored);
+      const breakdown = {
+        ai: Math.round((catWords.ai / denom) * 100),
+        ai_paraphrased: Math.round((catWords.ai_paraphrased / denom) * 100),
+        human_refined: Math.round((catWords.human_refined / denom) * 100),
+        human: 0
+      };
+      breakdown.human = Math.max(0, 100 - breakdown.ai - breakdown.ai_paraphrased - breakdown.human_refined);
+
+      // Combined AI score weights raw AI + AI-paraphrased heavily (like Turnitin's total AI indicator)
+      const sentenceWeightedOverall = Math.round(weightedAiSum / denom);
+      const turnitinStyleTotal = Math.min(99, breakdown.ai + breakdown.ai_paraphrased + Math.round(breakdown.human_refined * 0.35));
+      const overall = Math.max(0, Math.min(99, Math.round(sentenceWeightedOverall * 0.65 + turnitinStyleTotal * 0.35)));
+      const via = state.connMode === 'proxy' ? 'Cloud Proxy' : 'Direct API';
+      const lensName = lens === 'turnitin' ? 'Turnitin-Style' : (lens === 'quillbot' ? 'QuillBot 4-Way' : 'Turnitin + QuillBot Dual');
+
+      return {
+        ...stats,
+        overall,
+        breakdown,
+        lens: lensName,
+        sentences: allSentences,
+        engine: `${lensName} (${Array.from(usedModels).join(', ')} via ${via})`
+      };
+    }
+
+    function renderDetectionReport(report, targetHighlightEl, inspectorEl, filter = 'all') {
+      if (inspectorEl !== null) {
+        $('scoreCircle').style.setProperty('--pct', report.overall);
+        $('scoreText').textContent = `${report.overall}%`;
+        $('mBurstiness').textContent = report.burstiness;
+        $('mLexical').textContent = `${report.lexicalDiv}%`;
+        $('mMarkers').textContent = `${report.markerHits}`;
+        $('mStarters').textContent = `${report.starterVariety}%`;
+        $('mRepeat').textContent = `${report.repeatRate}%`;
+        $('mAvgLen').textContent = `${report.avgLen} w`;
+
+        if (report.overall >= 70) {
+          $('verdictLabel').textContent = 'Likely AI-Generated';
+          $('verdictLabel').style.color = 'var(--accent-crimson)';
+        } else if (report.overall >= 40) {
+          $('verdictLabel').textContent = 'Mixed / AI-Assisted';
+          $('verdictLabel').style.color = 'var(--accent-gold)';
+        } else {
+          $('verdictLabel').textContent = 'Likely Human-Written';
+          $('verdictLabel').style.color = 'var(--emerald)';
+        }
+        $('verdictSub').textContent = `Scored via ${report.engine}. Probabilistic forensic estimate (not an official Turnitin/QuillBot server score).`;
+
+        if (report.breakdown) {
+          $('categoryBreakdown').classList.add('show');
+          $('barAi').style.width = `${report.breakdown.ai}%`;
+          $('barAiPara').style.width = `${report.breakdown.ai_paraphrased}%`;
+          $('barHumRef').style.width = `${report.breakdown.human_refined}%`;
+          $('barHum').style.width = `${report.breakdown.human}%`;
+          $('pctAi').textContent = `${report.breakdown.ai}%`;
+          $('pctAiPara').textContent = `${report.breakdown.ai_paraphrased}%`;
+          $('pctHumRef').textContent = `${report.breakdown.human_refined}%`;
+          $('pctHum').textContent = `${report.breakdown.human}%`;
+        }
+
+        // Optional Voice DNA comparison callout
+        const activeVoice = getActiveVoiceProfile();
+        const vmBanner = $('voiceMatchBanner');
+        if (activeVoice) {
+          const lenDiff = Number((report.avgLen - activeVoice.dna.avgLen).toFixed(1));
+          const burstDiff = Number((report.burstiness - activeVoice.dna.burstiness).toFixed(1));
+          const drift = Math.abs(lenDiff) >= 6 || Math.abs(burstDiff) >= 3.5;
+          vmBanner.classList.add('show');
+          vmBanner.innerHTML = drift
+            ? `<strong style="color:var(--accent-gold);">Voice Drift vs. "${escapeHtml(activeVoice.name)}":</strong> Draft averages ${report.avgLen} w/sent (yours: ${activeVoice.dna.avgLen}) with burstiness ${report.burstiness} (yours: ${activeVoice.dna.burstiness}).`
+            : `<strong style="color:var(--emerald);">Close Match to "${escapeHtml(activeVoice.name)}":</strong> Sentence pacing (${report.avgLen} w/sent, burstiness ${report.burstiness}) aligns closely with your Voice DNA.`;
+        } else {
+          vmBanner.classList.remove('show');
+        }
+      }
+
+      targetHighlightEl.innerHTML = '';
+      report.sentences.forEach((s, idx) => {
+        const span = document.createElement('span');
+        const dimmed = filter !== 'all' && s.label !== filter;
+        span.className = `sent ${dimmed ? 'human' : s.label}`;
+        if (dimmed) span.style.opacity = '0.45';
+        span.textContent = s.text + ' ';
+        span.title = `${s.score}% AI signal — click to inspect`;
+
+        span.addEventListener('click', () => {
+          if (!inspectorEl) return;
+          inspectorEl.classList.add('open');
+          const tagMap = { ai: 'AI-Generated Only', ai_paraphrased: 'AI + Paraphrased (Spun)', human_refined: 'Human + AI-Refined', human: 'Human-Written' };
+          const tag = tagMap[s.label] || 'Human-Written';
+          inspectorEl.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="color:var(--accent-gold);">Sentence #${idx + 1} — ${tag} (${s.score}%)</strong>
+              <button class="btn small primary" id="inlineHumanizeBtn">Humanize Online</button>
+            </div>
+            <div style="color:var(--text);">${escapeHtml(s.reason)}</div>
+          `;
+          $('inlineHumanizeBtn').addEventListener('click', async () => {
+            if (!ensureOnlineAndConfigured()) return;
+            const btn = $('inlineHumanizeBtn');
+            btn.disabled = true;
+            btn.textContent = 'Rewriting...';
+            try {
+              const res = await runOnlineHumanizer(s.text, state.mode, Math.max(2, state.intensity), state.freezeWords, {
+                lockFacts: true,
+                twoPass: false
+              });
+              const updated = res.text.trim();
+              if (updated) {
+                const cur = $('detectorInput').value;
+                if (cur.includes(s.text)) {
+                  $('detectorInput').value = cur.replace(s.text, updated);
+                  saveDrafts();
+                  updateInputCounts();
+                }
+                s.text = updated;
+                s.label = 'human';
+                s.score = Math.max(12, s.score - 35);
+                s.reason = 'Rewritten online via Gemini — re-scan for updated full-document score';
+                span.textContent = updated + ' ';
+                span.className = 'sent human';
+                showToast('Sentence rewritten online and updated in Document Input');
+              }
+            } catch (err) {
+              showToast(`Rewrite failed: ${err.message}`);
+            } finally {
+              btn.disabled = false;
+              btn.textContent = 'Humanize Online';
+            }
+          });
+        });
+
+        targetHighlightEl.appendChild(span);
+      });
+    }
+
+    // --- STRICT ONLINE MY-VOICE & QUILLBOT-GRADE HUMANIZER ---
+    function extractAutoLockedTerms(text) {
+      const matches = text.match(/\([A-Z][A-Za-z\s.&]+,\s*\d{4}[a-z]?\)|\b\d+(?:\.\d+)?%|\$[\d,.]+|\£[\d,.]+|\€[\d,.]+|\b(?:19|20)\d{2}\b/g) || [];
+      return Array.from(new Set(matches)).slice(0, 25);
+    }
+
+    const MODE_GUIDES = {
+      'My Voice': 'Mirror the author\'s exact writing voice, cadence, sentence-length rhythm, contraction habits, and phrasing style from their reference sample below.',
+      Natural: 'Write in a grounded, authentic human voice—clear, direct, and effortless, avoiding stiff filler.',
+      Academic: 'Keep scholarly precision and objective rigor, replacing bloated LLM transitions with crisp, direct academic prose.',
+      Fluency: 'Prioritize effortless readability, natural flow, and clean grammar without robotic phrasing.',
+      Formal: 'Use polished professional/executive prose with strong verbs and zero generic AI clichés.',
+      Simple: 'Use plain, direct vocabulary and shorter, clear sentences that anyone can follow easily.',
+      Creative: 'Use vivid verbs, fresh phrasing, and dynamic sentence cadence while keeping every fact accurate.',
+      Concise: 'Trim roughly 15–25% of wordiness while keeping every core fact and insight intact.',
+      Expand: 'Gently enrich phrasing with smooth clarifying detail (~15% longer) without inventing new facts.'
+    };
+
+    const INTENSITY_GUIDES = {
+      1: 'Level 1 (Minimal Polish): Keep exact sentence order, structure, and nearly all original words; ONLY replace obvious robotic AI clichés and awkward transitions.',
+      2: 'Level 2 (Natural Flow): Keep exact sentence order, paragraph layout, and meaning; gently smooth stiff clauses in place so it reads naturally without shuffling ideas.',
+      3: 'Level 3 (Clear Human Voice): Refine phrasing into authentic human expression while keeping EVERY sentence in its exact original order and preserving 100% of original meaning.',
+      4: 'Level 4 (Deep Polish — Meaning Locked): Thoroughly eliminate AI cadence and formulaic wording while strictly preserving the exact sequence of sentences, logical direction, and factual meaning—zero shuffling or invented details.'
+    };
+
+    function buildVoiceBlueprint(mode) {
+      const activeVoice = getActiveVoiceProfile();
+      const shouldUseVoice = activeVoice && (mode === 'My Voice' || $('blendVoiceToggle').checked);
+      if (!shouldUseVoice) return '';
+
+      return `
+AUTHOR'S PERSONAL VOICE SAMPLE (adopt this tone, contraction preference, and natural wording level—do NOT copy its topic and do NOT reorder the user's draft):
+---
+${activeVoice.sample.slice(0, 1400)}
+---
+Author's Voice DNA Targets:
+- Contraction preference: ${activeVoice.dna.contractionLabel}
+- Punctuation habit: ${activeVoice.dna.punctSummary}
+- Natural pacing target: ~${activeVoice.dna.avgLen} words/sentence (adjust gently without dropping or reordering points)
+`;
+    }
+
+    function verifyHumanizerFidelity(original, rewritten, lockedTerms) {
+      const missingTerms = [];
+      const lowerRewritten = rewritten.toLowerCase();
+      for (const term of lockedTerms) {
+        if (term && !lowerRewritten.includes(term.toLowerCase())) {
+          missingTerms.push(term);
+        }
+      }
+      const origSents = splitSentences(original).length;
+      const newSents = splitSentences(rewritten).length;
+      const sentDrift = Math.abs(newSents - origSents);
+      return {
+        totalLocked: lockedTerms.length,
+        preservedCount: lockedTerms.length - missingTerms.length,
+        missingTerms,
+        origSents,
+        newSents,
+        sentDrift
+      };
+    }
+
+    function renderFidelityBanner(fidelity, meaningLocked) {
+      const el = $('fidelityBanner');
+      if (!el || !fidelity) return;
+      el.classList.remove('warn');
+      el.classList.add('show');
+      const lockBadge = meaningLocked ? 'Meaning & Order Lock ON' : 'Flexible Flow Mode';
+      if (fidelity.missingTerms.length > 0) {
+        el.classList.add('warn');
+        el.innerHTML = `<span>${lockBadge} • Notice: ${fidelity.missingTerms.length} locked term(s) altered (${escapeHtml(fidelity.missingTerms.slice(0, 4).join(', '))})</span><span>Sentences: ${fidelity.origSents} → ${fidelity.newSents}</span>`;
+      } else {
+        const factNote = fidelity.totalLocked > 0
+          ? `${fidelity.preservedCount}/${fidelity.totalLocked} facts/terms preserved`
+          : 'All claims & sequence kept intact';
+        el.innerHTML = `<span>✓ ${lockBadge} • ${factNote} • No word shuffling</span><span>Sentences: ${fidelity.origSents} → ${fidelity.newSents}</span>`;
+      }
+    }
+
+    async function runOnlineHumanizer(text, mode, intensity, freezeList, opts = {}) {
+      const lockFacts = opts.lockFacts ?? $('lockFactsToggle').checked;
+      const meaningLock = opts.meaningLock ?? ($('meaningLockToggle')?.checked ?? true);
+      const twoPass = opts.twoPass ?? $('twoPassToggle').checked;
+      const signal = opts.signal;
+      const onProgress = opts.onProgress;
+
+      if (mode === 'My Voice' && !getActiveVoiceProfile()) {
+        showToast('No My Voice sample saved yet — using Natural mode. Add your paragraph in the My Voice tab!');
+      }
+
+      const autoLocked = lockFacts ? extractAutoLockedTerms(text) : [];
+      const combinedFreeze = Array.from(new Set([...freezeList, ...autoLocked]));
+      const voiceBlueprint = buildVoiceBlueprint(mode);
+
+      // Process paragraph-by-paragraph so paragraph structure and order NEVER get shuffled
+      const paragraphs = text.split(/\n\s*\n+/).map(p => p.trim()).filter(Boolean);
+      const workItems = [];
+      paragraphs.forEach((para, pIdx) => {
+        const subChunks = chunkBySentences(para, 300);
+        subChunks.forEach(c => workItems.push({ pIdx, text: c }));
+      });
+      if (!workItems.length) throw new Error('Enter some text to humanize.');
+
+      const paraOutputs = paragraphs.map(() => []);
+      const usedModels = new Set();
+
+      const antiShuffleRules = meaningLock
+        ? `STRICT NO-SHUFFLE & MEANING-LOCK RULES (NON-NEGOTIABLE):
+1. ZERO SHUFFLING: Keep every sentence in the EXACT SAME 1-to-1 order as the original. Do NOT reorder sentences, do NOT swap clauses across sentences, and do NOT randomly scramble word order.
+2. ZERO MEANING CHANGE: Preserve the exact meaning, nuance, certainty level (never turn "may" into "will" or "suggests" into "proves"), and logical direction (cause vs. effect) of every single sentence.
+3. NO AWKWARD THESAURUS SPINNING: Never replace normal plain words with weird synonyms just to look different—only replace stiff AI clichés (like "delve into", "pivotal role", "moreover", "multifaceted", "testament to", "holistic approach", "seamlessly", "leveraging", "in conclusion") with clear, natural phrasing.
+4. Preserve 100% of original facts, names, technical terms, numbers, percentages, dates, and citations verbatim. Never add new claims or drop existing points.`
+        : `Rules:
+1. Preserve 100% of original facts, claims, numbers, dates, and citations. Never invent data.
+2. Eliminate AI clichés completely (never use: delve, tapestry, pivotal, multifaceted, testament, seamless, holistic, leveraging, moreover, furthermore, in conclusion, landscape, navigate the complexities).
+3. Keep natural human cadence and clear flow without distorting the original meaning.`;
+
+      // Lower temperature when Meaning Lock is ON so Gemini never hallucinates or scrambles phrasing
+      const pass1Temp = meaningLock
+        ? (intensity <= 2 ? 0.40 : 0.54)
+        : (intensity >= 3 ? 0.78 : 0.65);
+
+      for (let i = 0; i < workItems.length; i++) {
+        if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
+        if (onProgress) onProgress(i + 1, workItems.length, `Online humanizing (meaning locked): part ${i + 1} of ${workItems.length}...`);
+
+        const { pIdx, text: chunk } = workItems[i];
+        const freezeNote = combinedFreeze.length
+          ? `MUST KEEP VERBATIM (exact terms, figures, or citations): ${combinedFreeze.join(', ')}.`
+          : '';
+
+        const prompt = `You are a careful human copy-editor refining text so it sounds genuinely human WITHOUT changing its meaning or shuffling its wording.
+Mode: ${mode} — ${MODE_GUIDES[mode] || MODE_GUIDES.Natural}
+Polish Strength: ${INTENSITY_GUIDES[intensity] || INTENSITY_GUIDES[2]}
+${voiceBlueprint}
+${freezeNote}
+
+${antiShuffleRules}
+5. Return ONLY the refined text with no preamble, labels, or markdown quotes.
+
+ORIGINAL TEXT:
+${chunk}`;
+
+        const { text: pass1Raw, modelUsed } = await callGeminiOnline(prompt, {
+          jsonMode: false,
+          temperature: pass1Temp,
+          signal
+        });
+        usedModels.add(modelUsed);
+        let finalChunk = pass1Raw.trim();
+
+        if (twoPass && finalChunk) {
+          if (onProgress) onProgress(i + 1, workItems.length, `Pass 2 fidelity & polish audit: part ${i + 1} of ${workItems.length}...`);
+          const auditPrompt = `Compare the ORIGINAL and the DRAFT below.
+Your job is a strict Fidelity & Naturalness Audit:
+1. Verify every single sentence stays in the exact same order and keeps 100% of the ORIGINAL's meaning, facts, and tone—fix any sentence where meaning drifted or words were awkwardly shuffled.
+2. Smooth any leftover robotic AI phrasing or clichés so the prose reads cleanly like a real human author in "${mode}" mode.
+${freezeNote}
+Return ONLY the final audited text.
+
+ORIGINAL:
+${chunk}
+
+DRAFT:
+${finalChunk}`;
+          const { text: pass2Raw, modelUsed: m2 } = await callGeminiOnline(auditPrompt, {
+            jsonMode: false,
+            temperature: meaningLock ? 0.35 : 0.55,
+            signal
+          });
+          usedModels.add(m2);
+          if (pass2Raw.trim()) finalChunk = pass2Raw.trim();
+        }
+
+        paraOutputs[pIdx].push(finalChunk);
+      }
+
+      const combinedText = paraOutputs.map(parts => parts.join(' ')).join('\n\n');
+      const fidelity = verifyHumanizerFidelity(text, combinedText, combinedFreeze);
+
+      const activeVoice = getActiveVoiceProfile();
+      const voiceTag = activeVoice && (mode === 'My Voice' || $('blendVoiceToggle').checked)
+        ? ` • Voice: ${activeVoice.name}`
+        : '';
+      const lockTag = meaningLock ? ' • Meaning Locked' : '';
+
+      return {
+        text: combinedText,
+        fidelity,
+        meaningLock,
+        engine: `Online Gemini (${Array.from(usedModels).join(', ')}) • ${mode} • Lvl ${intensity}${lockTag}${twoPass ? ' • 2-Pass Audit' : ''}${voiceTag}`
+      };
+    }
+
+    // --- CLICK-ANY-SENTENCE 3 ONLINE ALTERNATIVES (MEANING-LOCKED) ---
+    async function generateOnlineSentenceAlternatives(sentence) {
+      const freezeNote = state.freezeWords.length ? `Keep exact terms verbatim: ${state.freezeWords.join(', ')}.` : '';
+      const voiceBlueprint = buildVoiceBlueprint(state.mode);
+      const prompt = `Provide 3 distinct, natural human rewrites of the single sentence below in "${state.mode}" tone.
+${voiceBlueprint}
+${freezeNote}
+STRICT RULES: Keep 100% of the exact original meaning, facts, numbers, and logical direction. Do NOT shuffle core ideas awkwardly or use forced thesaurus synonyms. Avoid all AI clichés.
+Return ONLY valid JSON:
+{
+  "alternatives": [
+    { "style": "Closest & Cleanest", "text": "..." },
+    { "style": "Natural Human Flow", "text": "..." },
+    { "style": "Crisp & Direct", "text": "..." }
+  ]
+}
+
+SENTENCE:
+${sentence}`;
+
+      const { text: raw } = await callGeminiOnline(prompt, { jsonMode: true, temperature: 0.48 });
+      const parsed = parseJsonSafe(raw);
+      if (Array.isArray(parsed.alternatives) && parsed.alternatives.length) {
+        return parsed.alternatives.slice(0, 3);
+      }
+      throw new Error('Could not parse sentence alternatives');
+    }
+
+    function renderHumanizedInteractive(original, revised, showDiff) {
+      const container = $('humanizedOutput');
+      const origSet = new Set((original.toLowerCase().match(/\b[\w'-]+\b/g) || []));
+      const sentences = splitSentences(revised);
+      container.innerHTML = '';
+
+      sentences.forEach((sent, idx) => {
+        const span = document.createElement('span');
+        span.className = 'hum-sent';
+        if (idx === state.selectedHumSentIdx) span.classList.add('selected');
+        span.title = 'Click for 3 live online alternative rewrites';
+
+        if (!showDiff) {
+          span.textContent = sent + ' ';
+        } else {
+          span.innerHTML = sent.split(/(\s+)/).map(tok => {
+            if (/^\s+$/.test(tok)) return tok;
+            const clean = tok.toLowerCase().replace(/^[^\w']+|[^\w']+$/g, '');
+            if (clean && !origSet.has(clean)) {
+              return `<span class="diff-added">${escapeHtml(tok)}</span>`;
+            }
+            return escapeHtml(tok);
+          }).join('') + ' ';
+        }
+
+        span.addEventListener('click', () => openAlternativesForSentence(idx, sentences));
+        container.appendChild(span);
+      });
+    }
+
+    async function openAlternativesForSentence(idx, sentences) {
+      if (!ensureOnlineAndConfigured()) return;
+      state.selectedHumSentIdx = idx;
+      renderHumanizedInteractive($('humanizerInput').value, state.lastHumanizedPlain, $('showDiffToggle').checked);
+
+      const panel = $('altPanel');
+      const list = $('altList');
+      panel.classList.add('open');
+      list.innerHTML = '<div class="small-note">Generating 3 tailored online alternatives...</div>';
+
+      try {
+        const alts = await generateOnlineSentenceAlternatives(sentences[idx]);
+        list.innerHTML = '';
+        alts.forEach(alt => {
+          const item = document.createElement('div');
+          item.className = 'alt-option';
+          item.innerHTML = `<div class="alt-tag">${escapeHtml(alt.style || 'Option')}</div><div>${escapeHtml(alt.text)}</div>`;
+          item.addEventListener('click', () => {
+            pushHumHistory(state.lastHumanizedPlain);
+            sentences[idx] = alt.text.trim();
+            state.lastHumanizedPlain = sentences.join(' ');
+            state.selectedHumSentIdx = -1;
+            panel.classList.remove('open');
+            renderHumanizedInteractive($('humanizerInput').value, state.lastHumanizedPlain, $('showDiffToggle').checked);
+            $('humOutWords').textContent = `${countWords(state.lastHumanizedPlain)} words`;
+            saveDrafts();
+            showToast('Sentence swapped!');
+          });
+          list.appendChild(item);
+        });
+      } catch (err) {
+        list.innerHTML = `<div class="small-note" style="color:var(--red);">Could not load alternatives: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    // --- FREEZE WORD CHIPS & HISTORY ---
+    function renderFreezeChips() {
+      const wrap = $('freezeChips');
+      wrap.innerHTML = '';
+      state.freezeWords.forEach((word, i) => {
+        const chip = document.createElement('span');
+        chip.className = 'freeze-chip';
+        chip.innerHTML = `${escapeHtml(word)} <button type="button" aria-label="Remove">×</button>`;
+        chip.querySelector('button').addEventListener('click', () => {
+          state.freezeWords.splice(i, 1);
+          localStorage.setItem('vetrinizer_freeze', JSON.stringify(state.freezeWords));
+          renderFreezeChips();
+        });
+        wrap.appendChild(chip);
+      });
+    }
+
+    function addFreezeWordsFromInput() {
+      const raw = $('freezeInput').value;
+      const parts = raw.split(',').map(s => s.trim()).filter(Boolean);
+      if (!parts.length) return;
+      parts.forEach(p => {
+        if (!state.freezeWords.includes(p)) state.freezeWords.push(p);
+      });
+      $('freezeInput').value = '';
+      localStorage.setItem('vetrinizer_freeze', JSON.stringify(state.freezeWords));
+      renderFreezeChips();
+    }
+
+    function pushHumHistory(prevText) {
+      if (!prevText) return;
+      state.humHistory.push(prevText);
+      if (state.humHistory.length > 8) state.humHistory.shift();
+      $('undoHumBtn').disabled = false;
+    }
+
+    // --- AUTO-SAVE DRAFTS ---
+    const saveDrafts = debounce(() => {
+      try {
+        localStorage.setItem('vetrinizer_draft_det', $('detectorInput').value.slice(0, 60000));
+        localStorage.setItem('vetrinizer_draft_hum', $('humanizerInput').value.slice(0, 60000));
+        localStorage.setItem('vetrinizer_draft_out', state.lastHumanizedPlain.slice(0, 60000));
+        const note = $('draftSavedNote');
+        note.style.display = 'inline';
+        clearTimeout(saveDrafts._hide);
+        saveDrafts._hide = setTimeout(() => { note.style.display = 'none'; }, 1800);
+      } catch (e) { /* storage quota guard */ }
+    }, 600);
+
+    function restoreDrafts() {
+      const det = localStorage.getItem('vetrinizer_draft_det') || '';
+      const hum = localStorage.getItem('vetrinizer_draft_hum') || '';
+      const out = localStorage.getItem('vetrinizer_draft_out') || '';
+      if (det) $('detectorInput').value = det;
+      if (hum) $('humanizerInput').value = hum;
+      if (out) {
+        state.lastHumanizedPlain = out;
+        renderHumanizedInteractive(hum, out, $('showDiffToggle').checked);
+        $('humOutWords').textContent = `${countWords(out)} words`;
+      }
+      updateInputCounts();
+      $('humInWords').textContent = `${countWords($('humanizerInput').value)} words`;
+    }
+
+    // --- EXPORT STANDALONE REPORT ---
+    function exportHtmlReport() {
+      if (!state.lastBefore && !state.lastHumanizedPlain) {
+        return showToast('Run an online scan or humanize a draft before exporting');
+      }
+      const b = state.lastBefore?.report;
+      const a = state.lastAfter?.report;
+      const now = new Date().toLocaleString();
+      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>VETRINIZER Report</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;background:linear-gradient(135deg,#fdf8f2,#f9e5dc,#f7eccf);color:#241112;padding:30px;max-width:920px;margin:auto;line-height:1.6}
+h1,h2{color:#9f1239} .card{background:rgba(255,252,248,.85);border:1px solid rgba(185,28,28,.16);border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 12px 30px rgba(138,34,34,.08)}
+.ai{background:rgba(200,30,58,.14);border-bottom:2px solid #c81e3a;padding:2px 4px;border-radius:5px}
+.ai_paraphrased{background:rgba(234,88,12,.14);border-bottom:2px solid #ea580c;padding:2px 4px;border-radius:5px}
+.human_refined{background:rgba(217,155,38,.16);border-bottom:2px solid #d99b26;padding:2px 4px;border-radius:5px}</style></head><body>
+<h1>VETRINIZER — Online Forensic &amp; Humanizer Report</h1>
+<p>Generated: ${escapeHtml(now)}</p>
+${b ? `<div class="card"><h2>Original Draft Scan: ${b.overall}% AI Signal</h2>
+<p>Engine: ${escapeHtml(b.engine)} | Burstiness: ${b.burstiness} | Lexical Diversity: ${b.lexicalDiv}% | Starter Variety: ${b.starterVariety}%</p>
+<p>${b.sentences.map(s => `<span class="${s.label}">${escapeHtml(s.text)}</span>`).join(' ')}</p></div>` : ''}
+${state.lastHumanizedPlain ? `<div class="card"><h2>Humanized Draft${a ? ` (${a.overall}% AI Signal)` : ''}</h2>
+<p>${escapeHtml(state.lastHumanizedPlain)}</p></div>` : ''}
+</body></html>`;
+
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `vetrinizer-report-${Date.now()}.html`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Exported VETRINIZER HTML report');
+    }
+
+    // --- SETTINGS MODAL HELPERS ---
+    function switchConnTab(mode) {
+      document.querySelectorAll('.conn-tab').forEach(b => {
+        b.classList.toggle('active', b.dataset.conn === mode);
+      });
+      $('connApiKeyBox').style.display = mode === 'apikey' ? 'block' : 'none';
+      $('connProxyBox').style.display = mode === 'proxy' ? 'block' : 'none';
+      $('settingsModal').dataset.selectedConn = mode;
+    }
+
+    function clearTestStatus() {
+      const box = $('testStatus');
+      box.className = 'test-status';
+      box.textContent = '';
+    }
+
+    function openSettingsModal() {
+      $('apiKeyInput').value = state.apiKey;
+      $('proxyUrlInput').value = state.proxyUrl;
+      $('modelSelect').value = state.model;
+      $('autoFailoverToggle').checked = state.autoFailover;
+      switchConnTab(state.connMode);
+      clearTestStatus();
+      $('settingsModal').classList.add('open');
+    }
+
+    // --- EVENT WIRING ---
+    document.querySelectorAll('nav.tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        $('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.conn-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchConnTab(btn.dataset.conn));
+    });
+
+    function updateInputCounts() {
+      const txt = $('detectorInput').value;
+      $('detWords').textContent = `${countWords(txt)} words`;
+      $('detSentences').textContent = `${splitSentences(txt).length} sentences`;
+    }
+    const debouncedDetCount = debounce(() => { updateInputCounts(); saveDrafts(); }, 200);
+    const debouncedHumCount = debounce(() => {
+      $('humInWords').textContent = `${countWords($('humanizerInput').value)} words`;
+      saveDrafts();
+    }, 200);
+
+    $('detectorInput').addEventListener('input', debouncedDetCount);
+    $('humanizerInput').addEventListener('input', debouncedHumCount);
+
+    $('voiceSampleInput').addEventListener('input', debounce(() => {
+      const txt = $('voiceSampleInput').value;
+      $('voiceWordCount').textContent = `${countWords(txt)} words (100–250 recommended)`;
+      if (countWords(txt) >= 20) renderVoiceDnaStats(computeTextStats(txt));
+    }, 200));
+
+    $('newVoiceBtn').addEventListener('click', () => {
+      $('voiceProfileName').value = '';
+      $('voiceSampleInput').value = '';
+      $('voiceWordCount').textContent = '0 words (100–250 recommended)';
+      $('voiceProfileName').focus();
+    });
+
+    $('saveVoiceBtn').addEventListener('click', () => {
+      const name = $('voiceProfileName').value.trim() || `My Voice ${state.voiceProfiles.length + 1}`;
+      const sample = $('voiceSampleInput').value.trim();
+      if (countWords(sample) < 30) {
+        return showToast('Write at least 30 words (100+ is best) so VETRINIZER can learn your real voice.');
+      }
+      const dna = computeTextStats(sample);
+      const existing = state.voiceProfiles.find(v => v.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        existing.sample = sample;
+        existing.dna = dna;
+        state.activeVoiceId = existing.id;
+      } else {
+        const id = 'v_' + Date.now();
+        state.voiceProfiles.unshift({ id, name, sample, dna });
+        state.activeVoiceId = id;
+      }
+      persistVoices();
+      renderVoiceProfileList();
+      showToast(`Saved & activated voice profile "${name}"!`);
+    });
+
+    $('freezeInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ',') {
+        e.preventDefault();
+        addFreezeWordsFromInput();
+      }
+    });
+    $('freezeInput').addEventListener('blur', addFreezeWordsFromInput);
+
+    $('loadSampleBtn').addEventListener('click', () => {
+      $('detectorInput').value = SAMPLE_AI_TEXT;
+      updateInputCounts();
+      saveDrafts();
+      showToast('Loaded sample text');
+    });
+
+    $('clearInputBtn').addEventListener('click', () => {
+      $('detectorInput').value = '';
+      updateInputCounts();
+      saveDrafts();
+    });
+
+    $('fileUpload').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        $('detectorInput').value = ev.target.result;
+        updateInputCounts();
+        saveDrafts();
+        showToast(`Loaded ${file.name}`);
+      };
+      reader.readAsText(file);
+    });
+
+    $('filterSelect').addEventListener('change', () => {
+      if (!state.lastBefore) return;
+      renderDetectionReport(state.lastBefore.report, $('highlightedOutput'), $('sentenceInspector'), $('filterSelect').value);
+    });
+
+    // Online-Only Forensic Scan
+    $('scanBtn').addEventListener('click', async () => {
+      if (!ensureOnlineAndConfigured()) return;
+      const text = $('detectorInput').value.trim();
+      if (!text) return showToast('Paste some text first');
+
+      const ctrl = new AbortController();
+      state.activeScanAbort = ctrl;
+      $('scanBtn').disabled = true;
+      $('scanBtn').textContent = 'Scanning Online...';
+      $('scanProgressWrap').classList.add('active');
+      $('scanProgressBar').style.width = '10%';
+      $('scanProgressText').textContent = 'Connecting to Gemini Neural Engine...';
+
+      try {
+        const report = await runOnlineDetection(text, {
+          signal: ctrl.signal,
+          onProgress: (cur, tot, msg) => {
+            $('scanProgressText').textContent = msg;
+            $('scanProgressBar').style.width = `${Math.round((cur / tot) * 100)}%`;
+          }
+        });
+        state.lastBefore = { text, report };
+        $('filterSelect').value = 'all';
+        renderDetectionReport(report, $('highlightedOutput'), $('sentenceInspector'), 'all');
+      } catch (err) {
+        if (err.name === 'AbortError') showToast('Scan cancelled');
+        else showToast(`Online scan failed: ${err.message}`, 4800);
+      } finally {
+        state.activeScanAbort = null;
+        $('scanBtn').textContent = 'Online Forensic Scan';
+        $('scanProgressWrap').classList.remove('active');
+        updateConnectionUI();
+      }
+    });
+
+    $('cancelScanBtn').addEventListener('click', () => state.activeScanAbort?.abort());
+
+    $('sendToHumanizerBtn').addEventListener('click', () => {
+      const text = $('detectorInput').value.trim();
+      if (!text) return showToast('Nothing to send yet');
+      $('humanizerInput').value = text;
+      $('humInWords').textContent = `${countWords(text)} words`;
+      saveDrafts();
+      document.querySelector('nav.tabs button[data-tab="humanizer"]').click();
+    });
+
+    $('modeBar').addEventListener('click', e => {
+      const chip = e.target.closest('.mode-chip');
+      if (!chip) return;
+      document.querySelectorAll('.mode-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      state.mode = chip.dataset.mode;
+    });
+
+    $('intensitySlider').addEventListener('input', e => {
+      state.intensity = Number(e.target.value);
+      const labels = ['', 'Minimal Polish (1/4)', 'Natural Flow (2/4)', 'Clear Human Voice (3/4)', 'Deep Polish — Locked (4/4)'];
+      $('intensityLabel').textContent = labels[state.intensity];
+    });
+
+    // Online-Only Humanize
+    $('humanizeBtn').addEventListener('click', async () => {
+      addFreezeWordsFromInput();
+      if (!ensureOnlineAndConfigured()) return;
+      const text = $('humanizerInput').value.trim();
+      if (!text) return showToast('Paste text in Original Draft first');
+
+      const ctrl = new AbortController();
+      state.activeHumAbort = ctrl;
+      $('humanizeBtn').disabled = true;
+      $('humanizeBtn').textContent = 'Humanizing Online...';
+      $('humProgressWrap').classList.add('active');
+      $('humProgressBar').style.width = '12%';
+      $('humProgressText').textContent = 'Connecting to Gemini Neural Engine...';
+      $('altPanel').classList.remove('open');
+
+      try {
+        if (state.lastHumanizedPlain) pushHumHistory(state.lastHumanizedPlain);
+        const res = await runOnlineHumanizer(text, state.mode, state.intensity, state.freezeWords, {
+          signal: ctrl.signal,
+          onProgress: (cur, tot, msg) => {
+            $('humProgressText').textContent = msg;
+            $('humProgressBar').style.width = `${Math.round((cur / tot) * 100)}%`;
+          }
+        });
+        state.lastHumanizedPlain = res.text;
+        state.selectedHumSentIdx = -1;
+        renderHumanizedInteractive(text, res.text, $('showDiffToggle').checked);
+        $('humOutWords').textContent = `${countWords(res.text)} words`;
+        $('humEngineNote').textContent = res.engine;
+        if (res.fidelity) renderFidelityBanner(res.fidelity, res.meaningLock);
+        saveDrafts();
+      } catch (err) {
+        if (err.name === 'AbortError') showToast('Humanizer cancelled');
+        else showToast(`Online humanize failed: ${err.message}`, 4800);
+      } finally {
+        state.activeHumAbort = null;
+        $('humanizeBtn').textContent = 'Humanize Online';
+        $('humProgressWrap').classList.remove('active');
+        updateConnectionUI();
+      }
+    });
+
+    $('cancelHumBtn').addEventListener('click', () => state.activeHumAbort?.abort());
+
+    $('undoHumBtn').addEventListener('click', () => {
+      if (!state.humHistory.length) return;
+      state.lastHumanizedPlain = state.humHistory.pop();
+      $('undoHumBtn').disabled = state.humHistory.length === 0;
+      renderHumanizedInteractive($('humanizerInput').value, state.lastHumanizedPlain, $('showDiffToggle').checked);
+      $('humOutWords').textContent = `${countWords(state.lastHumanizedPlain)} words`;
+      saveDrafts();
+      showToast('Restored previous version');
+    });
+
+    $('closeAltBtn').addEventListener('click', () => {
+      $('altPanel').classList.remove('open');
+      state.selectedHumSentIdx = -1;
+      if (state.lastHumanizedPlain) {
+        renderHumanizedInteractive($('humanizerInput').value, state.lastHumanizedPlain, $('showDiffToggle').checked);
+      }
+    });
+
+    $('showDiffToggle').addEventListener('change', () => {
+      if (!state.lastHumanizedPlain) return;
+      renderHumanizedInteractive($('humanizerInput').value, state.lastHumanizedPlain, $('showDiffToggle').checked);
+    });
+
+    $('copyHumanizedBtn').addEventListener('click', async () => {
+      if (!state.lastHumanizedPlain) return showToast('No humanized text to copy');
+      await navigator.clipboard.writeText(state.lastHumanizedPlain);
+      showToast('Copied humanized text to clipboard');
+    });
+
+    $('rescanBtn').addEventListener('click', async () => {
+      if (!ensureOnlineAndConfigured()) return;
+      if (!state.lastHumanizedPlain) return showToast('Humanize some text first');
+      const origText = $('humanizerInput').value.trim();
+      $('rescanBtn').disabled = true;
+      $('rescanBtn').textContent = 'Scoring Online...';
+      try {
+        if (!state.lastBefore || state.lastBefore.text !== origText) {
+          state.lastBefore = { text: origText, report: await runOnlineDetection(origText) };
+        }
+        const afterReport = await runOnlineDetection(state.lastHumanizedPlain);
+        state.lastAfter = { text: state.lastHumanizedPlain, report: afterReport };
+
+        const b = state.lastBefore.report;
+        const a = state.lastAfter.report;
+        const delta = a.overall - b.overall;
+        const burstDelta = Number((a.burstiness - b.burstiness).toFixed(1));
+        const lexDelta = Number((a.lexicalDiv - b.lexicalDiv).toFixed(1));
+
+        $('cmpBeforeScore').textContent = `${b.overall}%`;
+        $('cmpAfterScore').textContent = `${a.overall}%`;
+        $('cmpDelta').textContent = `${delta > 0 ? '+' : ''}${delta}%`;
+        $('cmpDelta').style.color = delta <= 0 ? 'var(--emerald)' : 'var(--red)';
+        $('cmpBurstDelta').textContent = `${burstDelta >= 0 ? '+' : ''}${burstDelta}`;
+        $('cmpLexDelta').textContent = `${lexDelta >= 0 ? '+' : ''}${lexDelta}%`;
+        $('compareStatus').textContent = `Compared using ${a.engine}`;
+
+        renderDetectionReport(b, $('cmpBeforeBox'), null);
+        renderDetectionReport(a, $('cmpAfterBox'), null);
+        document.querySelector('nav.tabs button[data-tab="compare"]').click();
+      } catch (err) {
+        showToast(`Comparison failed: ${err.message}`, 4800);
+      } finally {
+        $('rescanBtn').disabled = false;
+        $('rescanBtn').textContent = 'Re-Scan & Compare';
+      }
+    });
+
+    $('exportReportBtn').addEventListener('click', exportHtmlReport);
+
+    // Settings Modal Wiring
+    $('openSettingsBtn').addEventListener('click', openSettingsModal);
+    $('closeSettingsBtn').addEventListener('click', () => $('settingsModal').classList.remove('open'));
+
+    $('testKeyBtn').addEventListener('click', async () => {
+      const connMode = $('settingsModal').dataset.selectedConn || state.connMode;
+      const key = $('apiKeyInput').value.trim();
+      const proxyUrl = $('proxyUrlInput').value.trim();
+      const model = $('modelSelect').value;
+      const box = $('testStatus');
+
+      if (!navigator.onLine) {
+        box.className = 'test-status err';
+        box.textContent = 'Device is offline. Connect to the internet first.';
+        return;
+      }
+      if (connMode === 'apikey' && !key) {
+        box.className = 'test-status err';
+        box.textContent = 'Paste a Gemini API key first.';
+        return;
+      }
+      if (connMode === 'proxy' && !proxyUrl) {
+        box.className = 'test-status err';
+        box.textContent = 'Paste your Cloudflare Worker Proxy URL first.';
+        return;
+      }
+
+      $('testKeyBtn').disabled = true;
+      $('testKeyBtn').textContent = 'Testing...';
+      try {
+        const { text, modelUsed } = await callGeminiOnline('Reply with just the word OK.', {
+          jsonMode: false,
+          connMode,
+          apiKey: key,
+          proxyUrl,
+          model,
+          allowFailover: $('autoFailoverToggle').checked
+        });
+        box.className = 'test-status ok';
+        box.textContent = `Connected via ${connMode === 'proxy' ? 'Cloudflare Proxy' : 'Direct API'} (${modelUsed})! [${text.trim().slice(0, 20)}]`;
+      } catch (err) {
+        box.className = 'test-status err';
+        box.textContent = `Connection failed: ${err.message}`;
+      } finally {
+        $('testKeyBtn').disabled = false;
+        $('testKeyBtn').textContent = 'Test Connection';
+      }
+    });
+
+    $('saveSettingsBtn').addEventListener('click', () => {
+      state.connMode = $('settingsModal').dataset.selectedConn || 'apikey';
+      state.apiKey = $('apiKeyInput').value.trim();
+      state.proxyUrl = $('proxyUrlInput').value.trim();
+      state.model = $('modelSelect').value;
+      state.autoFailover = $('autoFailoverToggle').checked;
+
+      localStorage.setItem('vetrinizer_conn_mode', state.connMode);
+      localStorage.setItem('vetrinizer_api_key', state.apiKey);
+      localStorage.setItem('vetrinizer_proxy_url', state.proxyUrl);
+      localStorage.setItem('vetrinizer_model', state.model);
+      localStorage.setItem('vetrinizer_failover', String(state.autoFailover));
+
+      updateConnectionUI();
+      $('settingsModal').classList.remove('open');
+      showToast(hasValidConnectionConfig() ? `Connected (${state.model})` : 'Settings saved — add an API key or Proxy URL to start');
+    });
+
+    $('clearCredsBtn').addEventListener('click', () => {
+      $('apiKeyInput').value = '';
+      $('proxyUrlInput').value = '';
+      state.apiKey = '';
+      state.proxyUrl = '';
+      localStorage.removeItem('vetrinizer_api_key');
+      localStorage.removeItem('vetrinizer_proxy_url');
+      clearTestStatus();
+      updateConnectionUI();
+      showToast('Saved connection credentials cleared');
+    });
+
+    // Live network listeners
+    window.addEventListener('online', () => {
+      updateConnectionUI();
+      showToast('Back online — VETRINIZER Neural Engine ready');
+    });
+    window.addEventListener('offline', () => {
+      updateConnectionUI();
+      showToast('Connection lost — online connection is required for VETRINIZER');
+    });
+
+    // Init
+    renderFreezeChips();
+    renderVoiceProfileList();
+    restoreDrafts();
+    updateConnectionUI();
+
+    // --- SMOOTH MODERN UI MOTION ENHANCEMENTS ---
+    (function initSmoothMotion() {
+      const tabNav = document.querySelector('nav.tabs');
+      const tabPill = $('tabPill');
+
+      function positionTabPill(activeBtn, instant = false) {
+        if (!tabNav || !tabPill || !activeBtn) return;
+        const navRect = tabNav.getBoundingClientRect();
+        const btnRect = activeBtn.getBoundingClientRect();
+        if (instant) tabPill.style.transition = 'none';
+        tabPill.style.width = `${btnRect.width}px`;
+        tabPill.style.transform = `translateX(${btnRect.left - navRect.left - 5}px)`;
+        if (instant) {
+          tabPill.offsetHeight;
+          tabPill.style.transition = '';
+        }
+      }
+
+      const initialBtn = document.querySelector('nav.tabs button.active');
+      requestAnimationFrame(() => positionTabPill(initialBtn, true));
+      window.addEventListener('resize', () => {
+        positionTabPill(document.querySelector('nav.tabs button.active'), true);
+      });
+
+      document.querySelectorAll('nav.tabs button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          positionTabPill(btn, false);
+          const panel = $('tab-' + btn.dataset.tab);
+          if (panel) {
+            panel.classList.remove('tab-enter');
+            void panel.offsetWidth;
+            panel.classList.add('tab-enter');
+          }
+        });
+      });
+
+      // Smoothly animate score number when it updates
+      const scoreEl = $('scoreText');
+      if (scoreEl) {
+        let lastVal = 0;
+        const obs = new MutationObserver(() => {
+          const target = parseInt(scoreEl.textContent, 10);
+          if (isNaN(target) || target === lastVal) return;
+          const start = lastVal;
+          lastVal = target;
+          const duration = 520;
+          const t0 = performance.now();
+          obs.disconnect();
+          function tick(now) {
+            const p = Math.min(1, (now - t0) / duration);
+            const eased = 1 - Math.pow(1 - p, 3);
+            scoreEl.textContent = `${Math.round(start + (target - start) * eased)}%`;
+            if (p < 1) {
+              requestAnimationFrame(tick);
+            } else {
+              scoreEl.textContent = `${target}%`;
+              obs.observe(scoreEl, { childList: true, characterData: true, subtree: true });
+            }
+          }
+          requestAnimationFrame(tick);
+        });
+        obs.observe(scoreEl, { childList: true, characterData: true, subtree: true });
+      }
+
+      // Hero photorealistic artwork path resolver (checks ../assets/hero-art.png then ./hero-art.png, then graceful glass fallback)
+      const heroImg = $('heroArtImg');
+      const heroFallback = $('heroArtFallback');
+      if (heroImg) {
+        let triedLocal = false;
+        heroImg.addEventListener('error', () => {
+          if (!triedLocal) {
+            triedLocal = true;
+            heroImg.src = './hero-art.png';
+          } else {
+            heroImg.style.display = 'none';
+            if (heroFallback) heroFallback.style.display = 'flex';
+          }
+        });
+        heroImg.addEventListener('load', () => {
+          heroImg.classList.add('loaded');
+          if (heroFallback) heroFallback.style.display = 'none';
+        });
+      }
+
+      // Subtle interactive parallax on hero studio card (desktop pointer only)
+      const heroCard = $('studioHeroCard');
+      if (heroCard && window.matchMedia('(pointer: fine)').matches) {
+        heroCard.addEventListener('pointermove', (e) => {
+          const r = heroCard.getBoundingClientRect();
+          const x = ((e.clientX - r.left) / r.width - 0.5) * 8;
+          const y = ((e.clientY - r.top) / r.height - 0.5) * 6;
+          heroCard.style.setProperty('--mx', `${x.toFixed(2)}px`);
+          heroCard.style.setProperty('--my', `${y.toFixed(2)}px`);
+        });
+        heroCard.addEventListener('pointerleave', () => {
+          heroCard.style.setProperty('--mx', '0px');
+          heroCard.style.setProperty('--my', '0px');
+        });
+      }
+    })();
+
+  </script>
+</body>
+</html>
