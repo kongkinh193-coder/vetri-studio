@@ -1015,12 +1015,287 @@
       color: var(--red-dark);
     }
 
+
+    /* === VETRINIZER v4: GOOGLE AUTH GATE, USER PILL & ADMIN PANEL === */
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(62% 52% at 12% 10%, rgba(246, 198, 186, 0.78) 0%, transparent 70%),
+        radial-gradient(56% 48% at 88% 14%, rgba(247, 224, 168, 0.82) 0%, transparent 68%),
+        linear-gradient(135deg, #fdf8f2 0%, #fbf0ea 50%, #fbf4e3 100%);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      transition: opacity 0.35s var(--ease-smooth), visibility 0.35s var(--ease-smooth);
+    }
+    .auth-gate.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 470px;
+      background: rgba(255, 252, 248, 0.88);
+      backdrop-filter: blur(26px) saturate(160%);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      border-radius: 28px;
+      padding: 30px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      box-shadow: 0 32px 72px -24px rgba(128, 32, 42, 0.28), inset 0 1px 0 #ffffff;
+      animation: tabReveal 0.45s var(--ease-spring) both;
+    }
+    .auth-logo {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #c81e3a 0%, #9f1239 50%, #d99b26 100%);
+      display: grid;
+      place-items: center;
+      color: #fffdf8;
+      font-weight: 900;
+      font-size: 1.55rem;
+      box-shadow: 0 14px 28px -10px rgba(159, 18, 57, 0.52), inset 0 1px 2px rgba(255, 255, 255, 0.55);
+    }
+    .auth-title {
+      font-size: 1.42rem;
+      font-weight: 900;
+      background: linear-gradient(105deg, #2b1012 0%, #9f1239 58%, #b07411 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .auth-sub {
+      font-size: 0.87rem;
+      color: var(--muted);
+      line-height: 1.55;
+      max-width: 38ch;
+    }
+    .google-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      padding: 13px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(180, 92, 86, 0.22);
+      background: #ffffff;
+      color: #271314;
+      font-weight: 800;
+      font-size: 0.93rem;
+      cursor: pointer;
+      box-shadow: 0 12px 26px -12px rgba(128, 32, 42, 0.24), inset 0 1px 0 #ffffff;
+      transition: transform 0.24s var(--ease-spring), box-shadow 0.24s var(--ease-spring), border-color 0.2s;
+    }
+    .google-btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(185, 28, 58, 0.4);
+      box-shadow: 0 16px 32px -12px rgba(159, 18, 57, 0.30);
+    }
+    .google-btn:active { transform: scale(0.98); }
+    .google-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .auth-status-box {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 16px;
+      background: rgba(251, 240, 234, 0.72);
+      border: 1px solid var(--border);
+      font-size: 0.83rem;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+    .auth-status-box.pending { border-color: rgba(180, 119, 18, 0.38); background: rgba(248, 235, 200, 0.42); }
+    .auth-status-box.blocked { border-color: rgba(200, 30, 58, 0.38); background: rgba(200, 30, 58, 0.09); }
+    .auth-user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 13px 6px 6px;
+      border-radius: 999px;
+      background: rgba(255, 253, 250, 0.92);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .user-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: linear-gradient(135deg, #c81e3a, #d99b26);
+      color: #fffdf8;
+      display: inline-grid;
+      place-items: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .header-user-bar {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      background: rgba(255, 253, 250, 0.86);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .header-user-bar.show { display: inline-flex; }
+    .quota-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 800;
+      background: rgba(180, 119, 18, 0.12);
+      color: var(--accent-gold);
+    }
+
+    /* Admin Panel Styles */
+    .admin-tab-btn { display: none; }
+    .admin-tab-btn.visible { display: inline-block; }
+    .admin-user-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 253, 250, 0.84);
+      border: 1px solid var(--border);
+      transition: border-color 0.2s, box-shadow 0.25s, transform 0.25s var(--ease-spring);
+    }
+    .admin-user-row:hover {
+      border-color: rgba(185, 28, 58, 0.28);
+      box-shadow: 0 10px 22px -14px rgba(128, 32, 42, 0.2);
+    }
+    .admin-user-info {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 220px;
+      flex: 1;
+    }
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .status-tag.approved { background: rgba(15, 118, 110, 0.12); color: var(--emerald); }
+    .status-tag.pending { background: rgba(224, 167, 46, 0.20); color: #854d0e; }
+    .status-tag.blocked { background: rgba(200, 30, 58, 0.14); color: var(--red-dark); }
+    .role-tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: rgba(159, 18, 57, 0.10);
+      color: var(--red-dark);
+    }
+    .admin-form-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 0.9fr 0.7fr 0.8fr 1.1fr;
+      gap: 9px;
+      align-items: end;
+    }
+    @media (max-width: 860px) {
+      .admin-form-grid { grid-template-columns: 1fr 1fr; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
   </style>
 </head>
 <body>
+  <!-- GOOGLE SIGN-IN & ACCESS APPROVAL GATE -->
+  <div id="authGate" class="auth-gate">
+    <div class="auth-card">
+      <div class="auth-logo">V</div>
+      <div class="auth-title">VETRINIZER</div>
+      <p class="auth-sub" id="authSubtitle">Sign in with your Google account. Access is granted only to approved Gmail accounts.</p>
+
+      <!-- State A: Signed Out -->
+      <div id="authViewSignIn" style="width:100%;display:flex;flex-direction:column;gap:11px;">
+        <button type="button" class="google-btn" id="googleSignInBtn">
+          <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+        <div class="small-note" id="authPlatformHint">Works on Web, Windows PC, and Android via secure Google sign-in.</div>
+        <div class="small-note" style="margin-top:2px;">
+          <a href="https://vetri-studio.kongkinh193.workers.dev/privacy.html" style="color:var(--red-dark);font-weight:700;text-decoration:underline;">Privacy Policy</a>
+        </div>
+      </div>
+
+      <!-- State B: Waiting for System Browser Handoff (PC .exe / Android .apk) -->
+      <div id="authViewHandoff" style="width:100%;display:none;flex-direction:column;gap:10px;">
+        <div class="auth-status-box pending">
+          <strong style="color:var(--accent-gold);">Finish signing in inside your browser...</strong>
+          <span>We opened Google Sign-In in Chrome/Edge so Google verifies your account safely. This app will unlock automatically as soon as you finish.</span>
+        </div>
+        <div class="toolbar" style="justify-content:center;">
+          <button type="button" class="btn small primary" id="reopenHandoffBtn">Open Browser Again</button>
+          <button type="button" class="btn small" id="copyHandoffBtn">Copy Sign-In Link</button>
+          <button type="button" class="btn small danger" id="cancelHandoffBtn">Cancel</button>
+        </div>
+      </div>
+
+      <!-- State C: Pending Admin Approval -->
+      <div id="authViewPending" style="width:100%;display:none;flex-direction:column;align-items:center;gap:11px;">
+        <div class="auth-user-chip" id="pendingUserChip"></div>
+        <div class="auth-status-box pending">
+          <strong style="color:var(--accent-gold);">Approval Pending</strong>
+          <span>Your Gmail account has been added to the request queue. Once the VETRINIZER admin approves your account, click <strong>Check Status</strong> below to enter immediately.</span>
+        </div>
+        <div class="toolbar" style="justify-content:center;">
+          <button type="button" class="btn primary" id="checkApprovalBtn">Check Approval Status</button>
+          <button type="button" class="btn" id="pendingSignOutBtn">Switch Account</button>
+        </div>
+      </div>
+
+      <!-- State D: Blocked -->
+      <div id="authViewBlocked" style="width:100%;display:none;flex-direction:column;align-items:center;gap:11px;">
+        <div class="auth-user-chip" id="blockedUserChip"></div>
+        <div class="auth-status-box blocked">
+          <strong style="color:var(--red-dark);">Access Blocked</strong>
+          <span>This Gmail account does not have permission to use VETRINIZER. Contact the administrator if you believe this is a mistake.</span>
+        </div>
+        <button type="button" class="btn" id="blockedSignOutBtn">Sign Out / Switch Account</button>
+      </div>
+
+      <!-- Setup notice if Cloudflare D1 / OAuth secrets aren't added yet -->
+      <div id="authSetupNotice" class="auth-status-box blocked" style="display:none;"></div>
+    </div>
+  </div>
+
   <header>
     <div class="brand">
       <div class="brand-badge">V</div>
@@ -1034,11 +1309,18 @@
       <button data-tab="humanizer">Humanizer</button>
       <button data-tab="voice">My Voice</button>
       <button data-tab="compare">Compare</button>
+      <button data-tab="admin" id="adminTabBtn" class="admin-tab-btn">Admin</button>
     </nav>
 
     <div class="header-actions">
+      <div id="headerUserBar" class="header-user-bar">
+        <span id="headerAvatar" class="user-avatar">U</span>
+        <span id="headerUserEmail" style="max-width:165px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+        <span id="headerQuotaBadge" class="quota-badge">0/25</span>
+      </div>
       <button class="btn small" id="exportReportBtn" title="Download standalone HTML report">Export Report</button>
-      <button class="btn small" id="openSettingsBtn">Connection Settings</button>
+      <button class="btn small" id="openSettingsBtn">Settings</button>
+      <button class="btn small danger" id="headerSignOutBtn" style="display:none;">Sign Out</button>
     </div>
   </header>
 
@@ -1399,6 +1681,97 @@
         </div>
       </div>
     </section>
+
+    <!-- TAB 5: ADMIN APPROVAL & TRAFFIC CONTROL -->
+    <section id="tab-admin" class="tab-panel">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Gmail Access Control &amp; Traffic Manager</div>
+            <div class="small-note">Approve pending requests, pre-authorize Gmail accounts, set per-user daily limits, or block access instantly.</div>
+          </div>
+          <button class="btn small" id="adminRefreshBtn">↻ Refresh List</button>
+        </div>
+
+        <div class="metrics-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
+          <div class="metric-box">
+            <div class="metric-label">Pending Requests</div>
+            <div class="metric-val" id="admStatPending">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Approved Accounts</div>
+            <div class="metric-val" id="admStatApproved" style="color:var(--emerald);">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Blocked Accounts</div>
+            <div class="metric-val" id="admStatBlocked">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">AI Calls Today (UTC)</div>
+            <div class="metric-val" id="admStatCalls" style="color:var(--accent-gold);">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">Pre-Approve, Update, or Block a Gmail Account</div>
+        <div class="admin-form-grid">
+          <div>
+            <label class="small-note" for="adminEmailInput">Gmail Address</label>
+            <input type="text" id="adminEmailInput" placeholder="friend@gmail.com" style="margin-top:4px;padding:10px 12px;" />
+          </div>
+          <div>
+            <label class="small-note" for="adminStatusSelect">Access Status</label>
+            <select id="adminStatusSelect" style="margin-top:4px;padding:10px 12px;">
+              <option value="approved">Approved</option>
+              <option value="pending">Pending</option>
+              <option value="blocked">Blocked</option>
+            </select>
+          </div>
+          <div>
+            <label class="small-note" for="adminLimitInput">Daily Limit</label>
+            <input type="text" id="adminLimitInput" value="25" placeholder="25" style="margin-top:4px;padding:10px 12px;" />
+          </div>
+          <div>
+            <label class="small-note" for="adminRoleSelect">Role</label>
+            <select id="adminRoleSelect" style="margin-top:4px;padding:10px 12px;">
+              <option value="user">User</option>
+              <option value="admin">Co-Admin</option>
+            </select>
+          </div>
+          <div>
+            <label class="small-note" for="adminNoteInput">Label / Note</label>
+            <input type="text" id="adminNoteInput" placeholder="e.g., Friend, Beta" style="margin-top:4px;padding:10px 12px;" />
+          </div>
+        </div>
+        <div class="toolbar">
+          <span class="small-note">Tip: Keep daily limits around 20–30 calls/day on the free Gemini tier so concurrent users stay smooth.</span>
+          <button class="btn primary" id="adminSaveUserBtn">Save Account Permission</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="mode-bar" id="adminFilterBar">
+            <button type="button" class="mode-chip active" data-af="all">All Accounts</button>
+            <button type="button" class="mode-chip" data-af="pending">Pending</button>
+            <button type="button" class="mode-chip" data-af="approved">Approved</button>
+            <button type="button" class="mode-chip" data-af="blocked">Blocked</button>
+          </div>
+          <input type="text" id="adminSearchInput" placeholder="Search Gmail or note..." style="width:240px;padding:8px 13px;border-radius:999px;font-size:0.82rem;" />
+        </div>
+
+        <div id="adminUserList" style="display:flex;flex-direction:column;gap:9px;min-height:110px;">
+          <span class="small-note">Loading accounts...</span>
+        </div>
+      </div>
+    </section>
+
+    <footer style="margin-top:22px;padding:12px 6px;text-align:center;font-size:0.78rem;color:var(--muted);display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;">
+      <span>VETRINIZER v4.0 • Online Neural Studio</span>
+      <span>•</span>
+      <a href="https://vetri-studio.kongkinh193.workers.dev/privacy.html" style="color:var(--red-dark);font-weight:700;text-decoration:underline;">Privacy Policy</a>
+    </footer>
   </main>
 
   <!-- CONNECTION SETTINGS MODAL -->
@@ -1480,7 +1853,7 @@
     const storedModelRaw = localStorage.getItem('vetrinizer_model') ?? localStorage.getItem('vetri_gemini_model') ?? '';
     const initModel = VALID_MODELS.includes(storedModelRaw) ? storedModelRaw : 'gemini-3.5-flash-lite';
     const storedProxy = localStorage.getItem('vetrinizer_proxy_url') || DEFAULT_PROXY_URL;
-    const storedConnMode = localStorage.getItem('vetrinizer_conn_mode') || (storedKey ? 'apikey' : (storedProxy ? 'proxy' : 'apikey'));
+    const storedConnMode = localStorage.getItem('vetrinizer_conn_mode') || (storedProxy ? 'proxy' : 'apikey');
 
     const state = {
       mode: 'My Voice',
@@ -1499,7 +1872,13 @@
       apiKey: storedKey,
       proxyUrl: storedProxy,
       model: initModel,
-      autoFailover: localStorage.getItem('vetrinizer_failover') !== 'false'
+      autoFailover: localStorage.getItem('vetrinizer_failover') !== 'false',
+      authToken: localStorage.getItem('vetrinizer_auth_token') || '',
+      user: null,
+      adminUsers: [],
+      adminFilter: 'all',
+      handoffPollTimer: null,
+      handoffLoginUrl: ''
     };
 
     const AI_MARKERS = [
@@ -1584,6 +1963,11 @@
     function ensureOnlineAndConfigured() {
       if (!navigator.onLine) {
         showToast('Internet connection required — offline mode is disabled for accuracy.');
+        return false;
+      }
+      if (!state.user || state.user.status !== 'approved') {
+        showToast('An approved Google account is required to use VETRINIZER.');
+        if (typeof renderAuthGate === 'function') renderAuthGate();
         return false;
       }
       if (!hasValidConnectionConfig()) {
@@ -1817,6 +2201,7 @@
 
         if (connMode === 'proxy') {
           url = proxyUrl.trim().replace(/\/+$/, '');
+          if (state.authToken) headers['Authorization'] = `Bearer ${state.authToken}`;
           bodyObj = { model, prompt, generationConfig };
         } else {
           url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
@@ -1836,18 +2221,27 @@
 
         if (!res.ok) {
           let detail = '';
+          let errJson = null;
           try {
-            const errJson = await res.json();
+            errJson = await res.json();
             detail = errJson.error?.message || errJson.error || JSON.stringify(errJson);
           } catch {
             detail = await res.text();
           }
-          const err = new Error(`API ${res.status}: ${String(detail).slice(0, 150)}`);
+          if (connMode === 'proxy' && (res.status === 401 || res.status === 403)) {
+            if (typeof handleAuthRevoked === 'function') handleAuthRevoked(res.status, errJson?.accountStatus, detail);
+          }
+          const err = new Error(`API ${res.status}: ${String(detail).slice(0, 160)}`);
           err.status = res.status;
           throw err;
         }
 
         const data = await res.json();
+        if (data.quota && state.user) {
+          state.user.usedToday = data.quota.used;
+          state.user.dailyLimit = data.quota.limit;
+          if (typeof updateHeaderUserUI === 'function') updateHeaderUserUI();
+        }
         const text = data.text || data.candidates?.[0]?.content?.parts?.[0]?.text || '';
         if (!text) throw new Error('Empty neural response from Gemini');
         return text;
@@ -3040,6 +3434,467 @@ ${state.lastHumanizedPlain ? `<div class="card"><h2>Humanized Draft${a ? ` (${a.
           heroCard.style.setProperty('--my', '0px');
         });
       }
+    })();
+
+
+    // =========================================================================
+    // VETRINIZER v4: GOOGLE ACCOUNT AUTH (WEB + PC .EXE + ANDROID .APK) & ADMIN
+    // =========================================================================
+    function getBackendOrigin() {
+      const raw = (state.proxyUrl || DEFAULT_PROXY_URL || 'https://vetri-studio.kongkinh193.workers.dev/api').trim();
+      try {
+        return new URL(raw).origin;
+      } catch {
+        return 'https://vetri-studio.kongkinh193.workers.dev';
+      }
+    }
+
+    function isNativeDesktopOrAndroid() {
+      const isElectron = Boolean(window.vetrinizerNative?.isDesktop || window.vetriDesktop?.isDesktop || /Electron/i.test(navigator.userAgent));
+      const isCapacitor = Boolean(window.Capacitor?.isNativePlatform?.());
+      const isAndroidWebView = /; wv\)/i.test(navigator.userAgent);
+      return isElectron || isCapacitor || isAndroidWebView;
+    }
+
+    async function openInSystemBrowser(url) {
+      // 1. Electron PC app
+      if (window.vetrinizerNative?.openExternal) {
+        window.vetrinizerNative.openExternal(url);
+        return;
+      }
+      // 2. Capacitor Android app (@capacitor/browser -> real Chrome Custom Tabs)
+      if (window.Capacitor?.Plugins?.Browser?.open) {
+        try {
+          await window.Capacitor.Plugins.Browser.open({ url, presentationStyle: 'popover' });
+          return;
+        } catch (e) { console.warn('Capacitor Browser fallback:', e); }
+      }
+      // 3. Fallback external tab
+      window.open(url, '_blank', 'noopener');
+    }
+
+    function closeSystemBrowserIfPossible() {
+      if (window.Capacitor?.Plugins?.Browser?.close) {
+        window.Capacitor.Plugins.Browser.close().catch(() => {});
+      }
+    }
+
+    function stopHandoffPolling() {
+      if (state.handoffPollTimer) {
+        clearInterval(state.handoffPollTimer);
+        state.handoffPollTimer = null;
+      }
+    }
+
+    function renderAvatarEl(el, user) {
+      if (!el) return;
+      if (user?.picture) {
+        el.innerHTML = `<img src="${escapeHtml(user.picture)}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" referrerpolicy="no-referrer" />`;
+      } else {
+        const ch = (user?.name || user?.email || 'U').trim().charAt(0).toUpperCase();
+        el.textContent = ch || 'U';
+      }
+    }
+
+    function renderUserChipHtml(user) {
+      const pic = user?.picture
+        ? `<img src="${escapeHtml(user.picture)}" class="user-avatar" alt="" referrerpolicy="no-referrer" />`
+        : `<span class="user-avatar">${escapeHtml((user?.name || user?.email || 'U').charAt(0).toUpperCase())}</span>`;
+      return `${pic}<span>${escapeHtml(user?.email || '')}</span>`;
+    }
+
+    function updateHeaderUserUI() {
+      const bar = $('headerUserBar');
+      const signOutBtn = $('headerSignOutBtn');
+      const adminTab = $('adminTabBtn');
+
+      if (!state.user || state.user.status !== 'approved') {
+        bar.classList.remove('show');
+        signOutBtn.style.display = 'none';
+        adminTab.classList.remove('visible');
+        return;
+      }
+
+      bar.classList.add('show');
+      signOutBtn.style.display = 'inline-flex';
+      renderAvatarEl($('headerAvatar'), state.user);
+      $('headerUserEmail').textContent = state.user.email;
+      $('headerQuotaBadge').textContent = state.user.role === 'admin'
+        ? 'Admin'
+        : `${state.user.usedToday}/${state.user.dailyLimit} today`;
+
+      if (state.user.role === 'admin') {
+        adminTab.classList.add('visible');
+      } else {
+        adminTab.classList.remove('visible');
+      }
+      window.dispatchEvent(new Event('resize'));
+    }
+
+    function showAuthView(viewName) {
+      $('authViewSignIn').style.display = viewName === 'signin' ? 'flex' : 'none';
+      $('authViewHandoff').style.display = viewName === 'handoff' ? 'flex' : 'none';
+      $('authViewPending').style.display = viewName === 'pending' ? 'flex' : 'none';
+      $('authViewBlocked').style.display = viewName === 'blocked' ? 'flex' : 'none';
+    }
+
+    function renderAuthGate() {
+      const gate = $('authGate');
+      if (state.user && state.user.status === 'approved') {
+        gate.classList.add('hidden');
+        updateHeaderUserUI();
+        return;
+      }
+
+      gate.classList.remove('hidden');
+      updateHeaderUserUI();
+
+      if (!state.user) {
+        $('authSubtitle').textContent = 'Sign in with your Google account. Access is granted only to approved Gmail accounts.';
+        showAuthView('signin');
+      } else if (state.user.status === 'pending') {
+        $('authSubtitle').textContent = 'Your Google account is verified and waiting for administrator approval.';
+        $('pendingUserChip').innerHTML = renderUserChipHtml(state.user);
+        showAuthView('pending');
+      } else if (state.user.status === 'blocked') {
+        $('authSubtitle').textContent = 'This Google account is currently blocked from accessing VETRINIZER.';
+        $('blockedUserChip').innerHTML = renderUserChipHtml(state.user);
+        showAuthView('blocked');
+      }
+    }
+
+    function signOutUser(silent = false) {
+      stopHandoffPolling();
+      state.authToken = '';
+      state.user = null;
+      localStorage.removeItem('vetrinizer_auth_token');
+      // If user was on admin tab, switch back to detector
+      const activeBtn = document.querySelector('nav.tabs button.active');
+      if (activeBtn?.dataset.tab === 'admin') {
+        document.querySelector('nav.tabs button[data-tab="detector"]')?.click();
+      }
+      renderAuthGate();
+      if (!silent) showToast('Signed out');
+    }
+
+    function handleAuthRevoked(httpStatus, accountStatus, detail) {
+      if (httpStatus === 401) {
+        signOutUser(true);
+        showToast('Session expired — please sign in with Google again.', 4500);
+      } else if (accountStatus === 'blocked' && state.user) {
+        state.user.status = 'blocked';
+        renderAuthGate();
+        showToast('Access revoked by administrator.', 4500);
+      } else if (accountStatus === 'pending' && state.user) {
+        state.user.status = 'pending';
+        renderAuthGate();
+        showToast(detail || 'Account pending admin approval.', 4500);
+      }
+    }
+
+    async function checkBackendConfigHealth() {
+      const box = $('authSetupNotice');
+      try {
+        const res = await fetch(`${getBackendOrigin()}/api`);
+        if (!res.ok) return;
+        const info = await res.json();
+        const missing = [];
+        if (info.dbConfigured === false) missing.push('Cloudflare D1 database binding (DB)');
+        if (info.googleAuthConfigured === false) missing.push('GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET');
+        if (info.adminConfigured === false) missing.push('ADMIN_EMAIL');
+        if (info.keyConfigured === false) missing.push('GEMINI_API_KEY');
+        if (missing.length) {
+          box.style.display = 'flex';
+          box.innerHTML = `<strong style="color:var(--red-dark);">Admin Setup Remaining in Cloudflare:</strong><span>${escapeHtml(missing.join(' • '))}</span>`;
+        } else {
+          box.style.display = 'none';
+        }
+      } catch {
+        // ignore offline check
+      }
+    }
+
+    async function refreshSessionUser(showFeedback = false) {
+      if (!state.authToken) {
+        state.user = null;
+        renderAuthGate();
+        return;
+      }
+      try {
+        const res = await fetch(`${getBackendOrigin()}/api/me`, {
+          headers: { Authorization: `Bearer ${state.authToken}` }
+        });
+        if (res.status === 401) {
+          signOutUser(true);
+          return;
+        }
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not verify account');
+        state.user = data.user;
+        renderAuthGate();
+        if (state.user.status === 'approved') {
+          if (showFeedback) showToast(`Welcome, ${state.user.name || state.user.email}!`);
+          if (state.user.role === 'admin') loadAdminUsers();
+        } else if (showFeedback) {
+          showToast(state.user.status === 'blocked' ? 'This account is blocked.' : 'Still pending admin approval.');
+        }
+      } catch (err) {
+        if (showFeedback) showToast(`Status check failed: ${err.message}`);
+      }
+    }
+
+    async function startGoogleSignIn() {
+      if (!navigator.onLine) {
+        return showToast('Connect to the internet to sign in with Google.');
+      }
+      const origin = getBackendOrigin();
+      const btn = $('googleSignInBtn');
+
+      if (!isNativeDesktopOrAndroid()) {
+        // Standard Web Browser OAuth Redirect
+        const cleanReturn = `${window.location.origin}${window.location.pathname}`;
+        window.location.href = `${origin}/auth/google?mode=web&redirect=${encodeURIComponent(cleanReturn)}`;
+        return;
+      }
+
+      // Windows PC (.exe) or Android (.apk) -> System Browser Handoff Flow
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${origin}/auth/handoff/start`, { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok || !data.handoffId || !data.loginUrl) {
+          throw new Error(data.error || 'Could not start Google Sign-In handoff.');
+        }
+        state.handoffLoginUrl = data.loginUrl;
+        showAuthView('handoff');
+        await openInSystemBrowser(data.loginUrl);
+
+        stopHandoffPolling();
+        state.handoffPollTimer = setInterval(async () => {
+          try {
+            const pRes = await fetch(`${origin}/auth/handoff/poll?id=${encodeURIComponent(data.handoffId)}`);
+            if (pRes.status === 410) {
+              stopHandoffPolling();
+              showAuthView('signin');
+              showToast('Sign-in link expired. Tap Continue with Google again.');
+              return;
+            }
+            const pData = await pRes.json();
+            if (pData.status === 'complete' && pData.token) {
+              stopHandoffPolling();
+              closeSystemBrowserIfPossible();
+              state.authToken = pData.token;
+              localStorage.setItem('vetrinizer_auth_token', pData.token);
+              state.user = pData.user || null;
+              await refreshSessionUser(true);
+            }
+          } catch {
+            // transient network blip during poll
+          }
+        }, 2000);
+      } catch (err) {
+        showToast(`Sign-In error: ${err.message}`, 4800);
+        showAuthView('signin');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // --- ADMIN PANEL CONTROLLER ---
+    async function loadAdminUsers() {
+      if (!state.authToken || state.user?.role !== 'admin') return;
+      try {
+        const res = await fetch(`${getBackendOrigin()}/api/admin/users`, {
+          headers: { Authorization: `Bearer ${state.authToken}` }
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to load users');
+        state.adminUsers = data.users || [];
+        $('admStatPending').textContent = data.stats?.pending ?? 0;
+        $('admStatApproved').textContent = data.stats?.approved ?? 0;
+        $('admStatBlocked').textContent = data.stats?.blocked ?? 0;
+        $('admStatCalls').textContent = data.stats?.callsToday ?? 0;
+        renderAdminUserList();
+      } catch (err) {
+        $('adminUserList').innerHTML = `<span class="small-note" style="color:var(--red-dark);">${escapeHtml(err.message)}</span>`;
+      }
+    }
+
+    async function adminUpsertUser(payload) {
+      const res = await fetch(`${getBackendOrigin()}/api/admin/users/upsert`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${state.authToken}`
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Update failed');
+      await loadAdminUsers();
+      return data.user;
+    }
+
+    async function adminDeleteUser(email) {
+      const res = await fetch(`${getBackendOrigin()}/api/admin/users/delete`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${state.authToken}`
+        },
+        body: JSON.stringify({ email })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Delete failed');
+      await loadAdminUsers();
+    }
+
+    function renderAdminUserList() {
+      const container = $('adminUserList');
+      const query = ($('adminSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = state.adminUsers.filter(u => {
+        if (state.adminFilter !== 'all' && u.status !== state.adminFilter) return false;
+        if (query && !u.email.toLowerCase().includes(query) && !u.name.toLowerCase().includes(query) && !u.note.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = '<span class="small-note">No accounts match this filter yet.</span>';
+        return;
+      }
+
+      container.innerHTML = '';
+      filtered.forEach(u => {
+        const row = document.createElement('div');
+        row.className = 'admin-user-row';
+        const avatarHtml = u.picture
+          ? `<img src="${escapeHtml(u.picture)}" class="user-avatar" style="width:34px;height:34px;" alt="" referrerpolicy="no-referrer" />`
+          : `<span class="user-avatar" style="width:34px;height:34px;">${escapeHtml((u.name || u.email).charAt(0).toUpperCase())}</span>`;
+
+        const isSelf = u.email === state.user?.email;
+        row.innerHTML = `
+          <div class="admin-user-info">
+            ${avatarHtml}
+            <div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <strong style="font-size:0.88rem;color:var(--text);">${escapeHtml(u.email)}</strong>
+                <span class="status-tag ${escapeHtml(u.status)}">${escapeHtml(u.status)}</span>
+                ${u.role === 'admin' ? '<span class="role-tag">Admin</span>' : ''}
+              </div>
+              <div class="small-note">
+                ${u.name ? escapeHtml(u.name) + ' • ' : ''}Today: <strong>${u.usedToday}/${u.role === 'admin' ? '∞' : u.dailyLimit}</strong>${u.note ? ' • ' + escapeHtml(u.note) : ''}
+              </div>
+            </div>
+          </div>
+          <div class="toolbar-group">
+            ${u.status !== 'approved' ? '<button class="btn small primary" data-act="approve">Approve</button>' : ''}
+            ${!isSelf && u.status !== 'blocked' ? '<button class="btn small danger" data-act="block">Block</button>' : ''}
+            <button class="btn small" data-act="edit">Edit</button>
+            ${!isSelf ? '<button class="btn small danger" data-act="delete">Remove</button>' : ''}
+          </div>
+        `;
+
+        row.addEventListener('click', async e => {
+          const act = e.target.dataset?.act;
+          if (!act) return;
+          try {
+            if (act === 'approve') {
+              await adminUpsertUser({ email: u.email, status: 'approved', dailyLimit: u.dailyLimit, role: u.role, note: u.note });
+              showToast(`Approved ${u.email}`);
+            } else if (act === 'block') {
+              await adminUpsertUser({ email: u.email, status: 'blocked', dailyLimit: u.dailyLimit, role: 'user', note: u.note });
+              showToast(`Blocked ${u.email} immediately`);
+            } else if (act === 'edit') {
+              $('adminEmailInput').value = u.email;
+              $('adminStatusSelect').value = u.status;
+              $('adminLimitInput').value = String(u.dailyLimit);
+              $('adminRoleSelect').value = u.role;
+              $('adminNoteInput').value = u.note || '';
+              $('adminEmailInput').focus();
+            } else if (act === 'delete') {
+              if (!confirm(`Remove ${u.email} from VETRINIZER?`)) return;
+              await adminDeleteUser(u.email);
+              showToast(`Removed ${u.email}`);
+            }
+          } catch (err) {
+            showToast(err.message, 4200);
+          }
+        });
+        container.appendChild(row);
+      });
+    }
+
+    // Wire Auth & Admin Events
+    $('googleSignInBtn').addEventListener('click', startGoogleSignIn);
+    $('reopenHandoffBtn').addEventListener('click', () => {
+      if (state.handoffLoginUrl) openInSystemBrowser(state.handoffLoginUrl);
+    });
+    $('copyHandoffBtn').addEventListener('click', async () => {
+      if (!state.handoffLoginUrl) return;
+      await navigator.clipboard.writeText(state.handoffLoginUrl);
+      showToast('Sign-in link copied — paste it in Chrome/Edge');
+    });
+    $('cancelHandoffBtn').addEventListener('click', () => {
+      stopHandoffPolling();
+      showAuthView('signin');
+    });
+    $('checkApprovalBtn').addEventListener('click', () => refreshSessionUser(true));
+    $('pendingSignOutBtn').addEventListener('click', () => signOutUser(false));
+    $('blockedSignOutBtn').addEventListener('click', () => signOutUser(false));
+    $('headerSignOutBtn').addEventListener('click', () => signOutUser(false));
+
+    $('adminRefreshBtn').addEventListener('click', () => {
+      loadAdminUsers();
+      showToast('Refreshed accounts');
+    });
+    $('adminSaveUserBtn').addEventListener('click', async () => {
+      const email = $('adminEmailInput').value.trim();
+      if (!email) return showToast('Enter a Gmail address first');
+      const btn = $('adminSaveUserBtn');
+      btn.disabled = true;
+      try {
+        await adminUpsertUser({
+          email,
+          status: $('adminStatusSelect').value,
+          dailyLimit: parseInt($('adminLimitInput').value, 10) || 25,
+          role: $('adminRoleSelect').value,
+          note: $('adminNoteInput').value.trim()
+        });
+        $('adminEmailInput').value = '';
+        $('adminNoteInput').value = '';
+        showToast(`Saved permissions for ${email}`);
+      } catch (err) {
+        showToast(err.message, 4500);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+    $('adminFilterBar').addEventListener('click', e => {
+      const chip = e.target.closest('.mode-chip');
+      if (!chip) return;
+      $('adminFilterBar').querySelectorAll('.mode-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      state.adminFilter = chip.dataset.af;
+      renderAdminUserList();
+    });
+    $('adminSearchInput').addEventListener('input', debounce(renderAdminUserList, 160));
+    $('adminTabBtn').addEventListener('click', () => loadAdminUsers());
+
+    // Capture #auth_token returned from Google OAuth Web Callback
+    (function bootGoogleAuth() {
+      const hash = window.location.hash || '';
+      const match = hash.match(/auth_token=([^&]+)/);
+      if (match && match[1]) {
+        const token = decodeURIComponent(match[1]);
+        state.authToken = token;
+        localStorage.setItem('vetrinizer_auth_token', token);
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+      if (isNativeDesktopOrAndroid()) {
+        $('authPlatformHint').textContent = 'Opens your device browser (Chrome/Edge) for official Google verification, then unlocks automatically.';
+      }
+      checkBackendConfigHealth();
+      refreshSessionUser(false);
     })();
 
   </script>
