@@ -656,7 +656,10 @@ export default {
           return jsonRes({ error: 'Owner admin account cannot be deleted.' }, 400);
         }
 
-        await env.DB.prepare('DELETE FROM users WHERE email = ?').bind(email).run();
+        await env.DB.batch([
+          env.DB.prepare('DELETE FROM usage_daily WHERE email = ?').bind(email),
+          env.DB.prepare('DELETE FROM users WHERE email = ?').bind(email)
+        ]);
         return jsonRes({ ok: true });
       } catch (err) {
         return jsonRes({ error: err.message }, 500);
