@@ -1,0 +1,12 @@
+{
+  "name": "vetri-studio",
+  "main": "cloudflare-worker.js",
+  "compatibility_date": "2026-12-12",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./www",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api", "/api/*"]
+  }
+}
